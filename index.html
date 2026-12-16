@@ -183,7 +183,59 @@
   </div>
 </section>
 
-<!-- SECTIONS -->
+<!-- S:requirements -->
+<!-- S:boards -->
+<!-- S:workflow -->
+<section class="section" id="tests" aria-labelledby="tests-title" data-module="tests">
+  <div class="wrap">
+    <header class="sec-head appear">
+      <p class="eyebrow">05 · Test suite</p>
+      <h2 id="tests-title"><span data-count="tests">32</span> tests that run <em>right here</em></h2>
+      <p class="sub">Every test runs against the same engine the demo uses. Two are known gaps, kept visible on purpose.</p>
+    </header>
+
+    <div class="panel suite appear">
+      <div class="suite-top">
+        <dl class="suite-stats" aria-live="polite">
+          <div><dt>Total</dt><dd class="mono" id="s-total">32</dd></div>
+          <div><dt>Passed</dt><dd class="mono ok" id="s-passed">-</dd></div>
+          <div><dt>Failed</dt><dd class="mono bad" id="s-failed">-</dd></div>
+          <div><dt>Known gaps</dt><dd class="mono gap" id="s-gaps">-</dd></div>
+          <div><dt>Duration</dt><dd class="mono" id="s-ms">-</dd></div>
+        </dl>
+        <button type="button" class="btn btn-primary" id="run-tests"><span>Run all tests</span></button>
+      </div>
+      <div class="coverage">
+        <p class="lbl">Coverage by category</p>
+        <div class="cov-bar" id="cov-bar" role="img" aria-label="Number of tests per category"></div>
+        <div class="cov-legend mono" id="cov-legend"></div>
+      </div>
+      <div class="filters" role="group" aria-label="Filter tests by category" id="test-filters"></div>
+    </div>
+
+    <div class="test-table-wrap appear">
+      <table class="test-table">
+        <caption class="sr-only">Automated test cases with input, expected and actual result</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Category</th><th scope="col">Lang</th><th scope="col">Input</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Result</th></tr></thead>
+        <tbody id="test-rows"></tbody>
+      </table>
+    </div>
+    <p class="fine suite-note">Runs in your browser in fast mode: the simulated API latency is skipped, so the whole suite takes milliseconds. The same file runs headless with <code>node scripts/run-tests.mjs</code>. Click a row to see the full conversation.</p>
+  </div>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-head">
+      <h3 id="drawer-title" class="mono">T00</h3>
+      <button type="button" class="btn-text" id="drawer-close" aria-label="Close test details">Close</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+</section>
+
+<!-- S:tickets -->
+<!-- S:docs -->
+
 </main>
 
 <!-- FOOTER -->
