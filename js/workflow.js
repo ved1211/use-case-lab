@@ -70,16 +70,15 @@ const $ = id => document.getElementById(id);
 export async function init() {
   d = await loadData();
   render();
-  let last = wide;
+  window.addEventListener('ucl:view', e => { if (e.detail === 'workflow' && !running) requestAnimationFrame(render); });
   window.addEventListener('resize', () => {
-    const w = isWide();
-    if (w !== last && !running) { last = w; render(); }
+    if (isWide() !== wide && !running) render();
   });
   $('wf-run').addEventListener('click', run);
   checkRecording();
 }
 
-const isWide = () => window.matchMedia('(min-width:760px)').matches;
+const isWide = () => { const b = document.getElementById('wf-diagram'); return (b && b.clientWidth ? b.clientWidth : window.innerWidth) >= 1000; };
 
 function render() {
   wide = isWide();
@@ -93,7 +92,7 @@ function render() {
         <path d="M0,-56 L56,0 L0,56 L-56,0 Z"/><text y="5" text-anchor="middle" class="t1">${n.title}</text></g>`;
     }
     return `<g class="wf-node${n.bad ? ' bad' : ''}" data-id="${n.id}" transform="translate(${x},${y})">
-      <rect width="${W}" height="${H}" rx="12"/>
+      <rect width="${W}" height="${H}" rx="0"/>
       <text x="16" y="28" class="t1">${esc(n.title)}</text>
       <text x="16" y="47" class="t2">${esc(n.sub)}</text>
       ${n.lock ? `<g class="lock" transform="translate(${W - 18},${H / 2 + 6})">${lock}</g>` : ''}
@@ -146,7 +145,7 @@ async function run() {
   if (running) return;
   running = true;
   const btn = $('wf-run');
-  btn.disabled = true; btn.querySelector('span').textContent = 'Running...';
+  btn.disabled = true; btn.querySelector('span').textContent = 'RUNNING…';
   render();
   $('wf-log').textContent = '';
   const fail = $('wf-fail').checked;
@@ -204,7 +203,7 @@ async function run() {
   }
   const token = document.querySelector('.wf-token');
   if (token) token.setAttribute('opacity', '0');
-  btn.disabled = false; btn.querySelector('span').textContent = 'Run again';
+  btn.disabled = false; btn.querySelector('span').textContent = 'RUN AGAIN';
   running = false;
 }
 

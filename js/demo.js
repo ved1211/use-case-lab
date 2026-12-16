@@ -20,10 +20,10 @@ export async function init() {
     log: $('chat-log'), form: $('chat-form'), input: $('chat-input'), reset: $('chat-reset'),
     timeout: $('sim-timeout'), error: $('sim-error'), banner: $('chat-banner'),
     und: $('und'), chain: $('state-chain'), stateMeta: $('state-meta'), slots: $('slots'),
-    apiLog: $('api-log'), apiCount: $('api-count'), inspector: $('inspector'), inspToggle: $('insp-toggle'),
+    apiLog: $('api-log'), apiCount: $('api-count'),
   });
   el.chain.innerHTML = chainHtml();
-  tabs = setupTabs(el.inspector);
+  tabs = setupTabs($('view-inspector'));
 
   el.form.addEventListener('submit', e => {
     e.preventDefault();
@@ -39,12 +39,22 @@ export async function init() {
   const syncInject = () => { if (api) api.inject = { timeout: el.timeout.checked, serverError: el.error.checked }; };
   el.timeout.addEventListener('change', syncInject);
   el.error.addEventListener('change', syncInject);
-  el.inspToggle.addEventListener('click', () => {
-    const open = el.inspToggle.getAttribute('aria-expanded') !== 'true';
-    el.inspToggle.setAttribute('aria-expanded', String(open));
-    el.inspector.classList.toggle('open', open);
-  });
   reset();
+}
+
+/* ---------- Robot face (robot.js listens; no direct coupling) ---------- */
+const FACE = {
+  ask: ['block_start', 'ask_dob', 'ask_postcode', 'auth_retry', 'select_card', 'clarify_card', 'confirm'],
+  lock: ['blocked'],
+  handover: ['fraud_handover', 'api_handover', 'auth_handover', 'handed_over'],
+  no: ['refuse_advice', 'injection'],
+  think: ['api_retry', 'legacy_wait'],
+};
+let lastMode = 'listen';
+function robot(detail) { window.dispatchEvent(new CustomEvent('robot', { detail })); }
+function faceFor(key) {
+  for (const [mode, keys] of Object.entries(FACE)) if (keys.includes(key)) return mode;
+  return 'listen';
 }
 
 function after(fn) { current = current.then(fn, fn); return current; }
@@ -59,9 +69,11 @@ function reset(opts = {}) {
   api.inject = opts.inject ? { ...opts.inject } : { timeout: el.timeout.checked, serverError: el.error.checked };
   state = engine.initialState(lang, { legacy: !!opts.legacy });
   el.log.innerHTML = '';
-  el.apiLog.innerHTML = '<p class="empty-note">No API calls yet. They appear here as the assistant makes them, newest on top.</p>';
+  el.apiLog.innerHTML = '<p class="empty-note">No API calls yet. Newest appears on top.</p>';
   apiCount = 0; el.apiCount.textContent = '0';
   addBot(engine.greeting(state));
+  lastMode = 'listen';
+  robot({ mode: 'listen', card: 'active' });
   renderUnderstanding(null);
   renderState(state);
   renderSlots(state);
@@ -136,9 +148,13 @@ function send(text) {
     await sleep(reduceMotion() ? 0 : 280);
     try {
       const res = await engine.step(state, text, api, {
-        onMessage: m => { typing(false); addBot(m); typing(true); },
-        onCall: rec => addCall(rec),
+        onMessage: m => { typing(false); addBot(m); typing(true); lastMode = faceFor(m.key); robot({ mode: lastMode }); },
+        onCall: rec => {
+          addCall(rec);
+          if (/\/block$/.test(rec.path) && rec.status === 200) robot({ card: 'blocked' });
+        },
         onState: s => renderState(s),
+        onPending: on => robot({ mode: on ? 'think' : lastMode }),
       });
       state = res.state;
       renderUnderstanding(res.understanding);
@@ -160,7 +176,7 @@ function send(text) {
 function renderUnderstanding(u) {
   const th = d.intents.thresholds;
   if (!u) {
-    el.und.innerHTML = `<p class="empty-note">Send a message. The detected intent, its confidence and the matched words appear here.</p>${ruleHtml(th)}`;
+    el.und.innerHTML = `<p class="empty-note">Send a message. Its intent and confidence appear here.</p>${ruleHtml(th)}`;
     return;
   }
   const pct = Math.round(u.confidence * 100);
@@ -189,7 +205,7 @@ function renderUnderstanding(u) {
 }
 
 function ruleHtml(th) {
-  return `<p class="rule mono">Rule: confidence ≥ ${th.act} act, ${th.clarify} to ${th.act} ask to clarify, below ${th.clarify} fallback. Security and fraud checks run before the dialogue.</p>`;
+  return `<p class="rule mono">Act at ${th.act} or more. Ask between ${th.clarify} and ${th.act}. Safety checks run first.</p>`;
 }
 
 function renderState(s) {
@@ -261,7 +277,6 @@ export async function replay({ steps, lang: l = 'de', inject = null, legacy = fa
   await after(() => reset({ legacy, inject: inject || { timeout: false, serverError: false } }));
   if (label) showBanner(label, legacy ? 'legacy' : ''); else hideBanner();
   if (tab) tabs.select(tab);
-  if (window.matchMedia('(max-width:1023px)').matches) { el.inspToggle.setAttribute('aria-expanded', 'true'); el.inspector.classList.add('open'); }
   await sleep(reduceMotion() ? 0 : 700);
   for (const s of steps) {
     if (id !== replayId) return;

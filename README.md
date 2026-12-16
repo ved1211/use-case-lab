@@ -42,9 +42,12 @@ css/styles.css      design tokens and layout
 js/engine.js        intent detection and dialogue state machine (pure, runs in Node too)
 js/mockApi.js       in-browser fake bank API with latency and error injection
 js/runner.js        test runner shared by the browser and Node
+js/robot.js         three.js assistant robot, reacts to scroll and chat events
+js/drawer.js        shared drawer for all detail views
+js/main.js          chrome, intro typing (real engine output), Inside strip
 js/demo.js          chat UI and inspector
-js/tests.js         test suite UI
-js/signature.js     hero animation (uses the engine's real output)
+js/tests.js         test counter and full test table
+js/handover.js      live handover summary
 js/trace.js         requirement traceability
 js/board.js         sprint board, API catalogue, wiki
 js/workflow.js      automation pipeline

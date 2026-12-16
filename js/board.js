@@ -1,7 +1,7 @@
 // Sprint board (Jira-style mock), API catalogue and team wiki page.
 import { loadData } from './data.js';
 import { createMockApi } from './mockApi.js';
-import { esc, jsonHtml, statusClass, setupTabs, chainHtml, updateChain, reduceMotion } from './ui.js';
+import { esc, jsonHtml, statusClass, chainHtml, updateChain, reduceMotion } from './ui.js';
 
 const KEY = 'ucl-board-v1';
 const TYPE_ICON = {
@@ -15,7 +15,6 @@ let d, cards, columns;
 
 export async function init() {
   d = await loadData();
-  setupTabs(document.getElementById('tools'));
   initBoard();
   initCatalogue();
   initWiki();
@@ -44,8 +43,8 @@ function initBoard() {
 
 function linkChip(l) {
   if (/^T\d+$/.test(l)) return `<button type="button" class="lchip" data-test="${l}">${l}</button>`;
-  if (/^SUP-/.test(l)) return `<a class="lchip sup" href="#tickets">${l}</a>`;
-  return `<a class="lchip doc" href="#docs">${esc(l)}</a>`;
+  if (/^SUP-/.test(l)) return `<button type="button" class="lchip sup" data-go="tickets">${l}</button>`;
+  return `<button type="button" class="lchip doc" data-view="steps">${esc(l)}</button>`;
 }
 
 function expandLinks(links) {
@@ -74,8 +73,17 @@ function renderBoard() {
 
   b.querySelectorAll('.lchip[data-test]').forEach(x => x.addEventListener('click', async e => {
     e.stopPropagation();
-    await window.UCL.ensure('tests');
-    window.dispatchEvent(new CustomEvent('ucl:open-test', { detail: x.dataset.test }));
+    const m = await window.UCL.ensure('tests');
+    m.openTest(x.dataset.test);
+  }));
+  b.querySelectorAll('.lchip[data-view]').forEach(x => x.addEventListener('click', e => {
+    e.stopPropagation();
+    window.UCL.drawer.open(x.dataset.view, { push: true });
+  }));
+  b.querySelectorAll('.lchip[data-go]').forEach(x => x.addEventListener('click', e => {
+    e.stopPropagation();
+    window.UCL.drawer.close(false);
+    document.getElementById(x.dataset.go).scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' });
   }));
   b.querySelectorAll('.bcard').forEach(el => {
     el.addEventListener('keydown', e => {
@@ -162,7 +170,7 @@ function initCatalogue() {
         <span class="method m-${ep.method.toLowerCase()}">${ep.method}</span>
         <code class="ep-path">${esc(ep.path)}</code>
         <p class="ep-purpose">${esc(ep.purpose)}</p>
-        <button type="button" class="btn btn-ghost btn-sm ep-try" data-i="${i}"><span>Try it</span></button>
+        <button type="button" class="ep-try" data-i="${i}">Try it</button>
       </div>
       <div class="ep-grid">
         <div><p class="lbl">Request schema</p><pre class="code">${ep.request ? jsonHtml(ep.request) : '<span class="j-p">no body</span>'}</pre></div>
@@ -200,7 +208,7 @@ function initWiki() {
       <aside class="wiki-toc"><p>On this page</p><ol>${toc.map(([id, t]) => `<li><a href="#w-${id}">${t}</a></li>`).join('')}</ol></aside>
       <div class="wiki-content">
         <h4 id="w-goal">Goal</h4>
-        <p>A customer who has lost a card, or had it stolen, can block it in the chat at any time without waiting for an agent. The assistant verifies the customer, makes sure it blocks the right card, and offers a replacement.</p>
+        <p>Customers block a lost or stolen card in the chat, any time. The assistant verifies, confirms the right card and offers a replacement.</p>
         <h4 id="w-scope">Scope and out of scope</h4>
         <div class="wiki-cols">
           <div><p class="wiki-sub">In scope</p><ul><li>Lost or stolen debit and credit cards</li><li>German and English, including typos and dialect</li><li>Replacement card to the registered address</li><li>Handover for suspected fraud and for failures</li></ul></div>
@@ -219,13 +227,13 @@ function initWiki() {
         <ul class="wiki-list">
           <li><b>Suspected fraud</b> (unknown payments): straight to the fraud queue, before verification.</li>
           <li><b>Three failed verifications</b>: cards queue, reason auth_failed.</li>
-          <li><b>Bank system fails twice</b> (one retry after 800 ms): cards queue, reason api_error, and the customer hears about 116 116.</li>
-          <li>Every handover carries a summary: intent, language, filled slots, the last three customer messages and the API calls made.</li>
+          <li><b>Bank system fails twice</b>: cards queue, reason api_error. The customer hears about 116 116.</li>
+          <li>Every handover carries a summary. Intent, language, slots, last messages and API calls.</li>
         </ul>
         <h4 id="w-questions">Open questions</h4>
         <ol class="wiki-list">
-          <li><b>Negation.</b> "Ich habe meine Karte nicht verloren" is still read as a lost card (test T31). Add a negation rule or an LLM step? Owner: Product with Engineering, UC-106.</li>
-          <li><b>Cards kept by an ATM.</b> Is this a block, or a separate card_retained flow with its own advice? Needs a decision from the cards team, UC-107.</li>
+          <li><b>Negation.</b> "nicht verloren" still reads as a lost card (T31). Rule or LLM step? UC-106.</li>
+          <li><b>Cards kept by an ATM.</b> A block, or its own card_retained flow? Cards team decides, UC-107.</li>
         </ol>
       </div>
     </div>`;

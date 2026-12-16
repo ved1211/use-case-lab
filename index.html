@@ -3,413 +3,287 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Use Case Lab · A card block use case on a conversational AI platform</title>
-<meta name="description" content="One banking use case built end to end: the requirement, a working assistant, the API calls behind it, automated tests, investigated support tickets and the documentation to run it.">
-<meta name="theme-color" content="#14061A">
+<title>Use Case Lab · Customer says, platform does</title>
+<meta name="description" content="One banking use case built end to end on a simulated conversational AI platform. Fictional bank, real logic.">
+<meta name="theme-color" content="#F1EEF4">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" href="https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtap9GayojdSFO.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
+<script type="importmap">{"imports":{
+ "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+ "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/robot.js"></script>
 </head>
 <body>
 <a class="skip" href="#demo">Skip to the demo</a>
-<div class="grain" aria-hidden="true"></div>
+<canvas id="robot" aria-hidden="true"></canvas>
+<p id="robot-loading" class="mono" aria-hidden="true">LOADING ASSISTANT…</p>
+<div class="guides" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="topbar" id="topbar">
+  <p class="mono">PROOF OF CONCEPT <span class="sep">·</span> Conversational AI for banking <span class="sep">·</span> Simulated data ↗</p>
+  <button type="button" class="topbar-x" id="topbar-x" aria-label="Hide this bar">×</button>
+</div>
 
 <header class="nav" id="nav">
-  <div class="nav-inner">
-    <a class="wordmark" href="#top" aria-label="Use Case Lab, back to top">
-      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M1.5 4.5A3.5 3.5 0 0 1 5 1h9a3.5 3.5 0 0 1 3.5 3.5v5A3.5 3.5 0 0 1 14 13H7.5l-4 3.5V13A3.5 3.5 0 0 1 1.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4.5a3 3 0 0 1-3 3v3.5l-4-3.5h-6a3 3 0 0 1-3-3z" fill="#3EF2B0"/></svg>
-      <span>Use Case Lab</span>
-    </a>
-    <nav class="nav-links" aria-label="Sections">
-      <a href="#demo">Demo</a>
-      <a href="#requirements">Requirements</a>
-      <a href="#boards">Boards &amp; APIs</a>
-      <a href="#workflow">Workflow</a>
-      <a href="#tests">Tests</a>
-      <a href="#tickets">Tickets</a>
-      <a href="#docs">Docs</a>
-    </nav>
-    <a class="btn btn-primary nav-cta" href="#demo"><span>Try the demo</span></a>
-    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-      <span></span><span></span>
-    </button>
-  </div>
+  <a class="logo" href="#intro" aria-label="Use Case Lab, back to top">
+    <svg width="27" height="27" viewBox="0 0 27 27" aria-hidden="true">
+      <defs><linearGradient id="lg-logo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3EF2B0"/><stop offset=".5" stop-color="#4FA8FF"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient></defs>
+      <path d="M6 2.5h15a4.5 4.5 0 0 1 4.5 4.5v8.5a4.5 4.5 0 0 1-4.5 4.5h-8.5l-5.5 4.5v-4.5H6a4.5 4.5 0 0 1-4.5-4.5V7A4.5 4.5 0 0 1 6 2.5z" fill="none" stroke="url(#lg-logo)" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="10" cy="11.3" r="1.7" fill="#2A0E2E"/><circle cx="17" cy="11.3" r="1.7" fill="#2A0E2E"/>
+    </svg>
+    <span>USE CASE LAB</span>
+  </a>
+  <nav class="menu-links mono" aria-label="Sections">
+    <a href="#demo">Demo</a><a href="#inside">Inside</a><a href="#tests">Tests</a><a href="#tickets">Tickets</a>
+  </nav>
+  <div class="pad"><button type="button" class="mono" id="nav-run">Run tests ↗</button></div>
+  <div class="nav-cell"><a class="obtn mono" href="#demo"><i class="gs gs-t"></i><i class="gs gs-l"></i><span aria-hidden="true">••</span> OPEN DEMO</a></div>
 </header>
 
-<div class="menu" id="menu" hidden>
-  <nav aria-label="Sections, mobile">
-    <a href="#demo">Demo</a>
-    <a href="#requirements">Requirements</a>
-    <a href="#boards">Boards &amp; APIs</a>
-    <a href="#workflow">Workflow</a>
-    <a href="#tests">Tests</a>
-    <a href="#tickets">Tickets</a>
-    <a href="#docs">Docs</a>
-    <a class="btn btn-primary" href="#demo"><span>Try the demo</span></a>
+<div class="rail" aria-hidden="true">
+  <span class="rail-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="rail-label mono" id="rail-label"><svg width="11" height="11" viewBox="0 0 11 11"><circle cx="5.5" cy="5.5" r="4.5" fill="none" stroke="currentColor"/><path d="M5.5 5.5L8 3" stroke="currentColor" stroke-linecap="round"/></svg><b>INTRO</b></span>
+</div>
+<button type="button" class="rail-menu mono" id="rail-menu" aria-expanded="false" aria-controls="mmenu">≡ MENU</button>
+<div class="mmenu" id="mmenu" hidden>
+  <nav aria-label="Sections menu">
+    <a href="#intro"><span class="mono">01</span>Intro</a><a href="#demo"><span class="mono">02</span>Demo</a><a href="#inside"><span class="mono">03</span>Inside</a><a href="#tests"><span class="mono">04</span>Tests</a><a href="#tickets"><span class="mono">05</span>Tickets</a>
   </nav>
 </div>
 
 <main>
-<section class="hero" id="top" aria-labelledby="hero-title" data-module="sig">
-  <div class="hero-media" aria-hidden="true">
-    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="">
-      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_135039_b04d00db-6ee2-4e2a-a7f5-b2dfd3d24fd2.mp4" type="video/mp4">
-    </video>
-    <div class="hero-tint"></div>
-    <div class="hero-glow"></div>
-    <div class="hero-fade"></div>
+<!-- INTRO -->
+<section class="sec" id="intro" aria-labelledby="intro-title" data-rail="INTRO">
+  <div class="prompt rv">
+    <div class="prompt-tab" aria-hidden="true">“</div>
+    <div class="prompt-box brk mono"><span class="sr-only">Example customer message: </span><span id="prompt-text">Ich habe meine Karte verloren.</span><i class="caret" aria-hidden="true"></i><i class="b1"></i><i class="b2"></i></div>
+    <p class="prompt-out mono" id="prompt-out">&nbsp;</p>
   </div>
-
-  <div class="hero-inner">
-    <figure class="sig" id="sig" aria-label="Example: a customer sentence and the structured result the engine returns for it">
-      <div class="sig-row sig-customer"><span class="sig-label">customer</span><span class="sig-text" id="sig-text">Ich habe meine Karte verloren.</span><span class="caret" aria-hidden="true"></span></div>
-      <div class="sig-row sig-engine"><span class="sig-label">engine</span><code class="sig-json" id="sig-json"><span class="j-p">listening</span></code></div>
-    </figure>
-
-    <div class="hero-copy">
-      <span class="badge reveal-hero" data-d="0.2">
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z" fill="#3EF2B0"/></svg>
-        Proof of concept · Conversational AI · Banking
-      </span>
-      <h1 id="hero-title">
-        <span class="mask"><span class="line reveal-line" data-d="0.4">From what a customer <em>says</em></span></span>
-        <span class="mask"><span class="line reveal-line" data-d="0.6">to what your platform <em>does</em>.</span></span>
-      </h1>
-      <p class="lede reveal-hero" data-d="0.8">One banking use case built end to end: the requirement, a working assistant, the API calls behind it, <span data-count="tests">32</span> automated tests, two investigated support tickets and the documentation to run it.</p>
-      <div class="actions">
-        <a class="btn btn-primary reveal-hero" data-d="0.95" href="#demo"><span>Try the live demo</span></a>
-        <a class="btn btn-ghost reveal-hero" data-d="1.1" href="#tests"><span>Run the test suite</span></a>
-      </div>
-    </div>
-  </div>
-
-  <ul class="hero-stats">
-    <li class="reveal-hero" data-d="1.1">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="3" fill="#3EF2B0"/></svg>
-      1 use case, end to end
-    </li>
-    <li class="reveal-hero" data-d="1.26">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 10.2l2.5 2.5 5-5.2" fill="none" stroke="#3EF2B0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span><span data-count="tests">32</span> automated test cases</span>
-    </li>
-    <li class="reveal-hero" data-d="1.42">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.5 10 7 15M13 5l4.5 5L13 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.6" fill="#3EF2B0"/></svg>
-      <span><span data-count="endpoints">5</span> mock API endpoints</span>
-    </li>
+  <div class="rule-top rv" aria-hidden="true"></div>
+  <ul class="feat mono rv">
+    <li>LIVE CHAT</li><li>API CALLS + JSON</li><li><span data-count="tests">32</span> TESTS</li><li class="dim">2 SUPPORT TICKETS</li>
   </ul>
+  <div class="hero rv">
+    <p class="mono kicker">ONE BANKING USE CASE</p>
+    <h1 id="intro-title"><span class="gbox ga cut">Customer Says</span><br><span class="gbox gb">Platform Does</span></h1>
+  </div>
+  <p class="hsub rv">Lost card to blocked card. Fictional bank, real logic.</p>
+  <a class="scroll mono rv" href="#demo"><span>SCROLL</span><span class="brk scroll-arrow"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 1v10M1 7l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><i class="b1"></i><i class="b2"></i></span></a>
+  <div class="rule-bottom" aria-hidden="true"></div>
 </section>
 
-<section class="section" id="demo" aria-labelledby="demo-title" data-module="demo">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">01 · Live demo</p>
-      <h2 id="demo-title">A working assistant, <em>and</em> everything behind it</h2>
-      <p class="sub">Chat on the left. On the right you see what the platform does at every step: the intent it detects, the details it still needs, and the API calls it makes.</p>
-    </header>
-
-    <div class="demo appear">
-      <div class="panel chat">
-        <div class="chat-head">
-          <div class="chat-title">
-            <span class="avatar" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4.5A2.5 2.5 0 0 1 4.5 2h7A2.5 2.5 0 0 1 14 4.5v4A2.5 2.5 0 0 1 11.5 11H7l-3 2.5V11h.5A2.5 2.5 0 0 1 2 8.5z" fill="#3EF2B0"/></svg></span>
-            <span>Musterbank Assistant</span>
-            <span class="pill">Simulated</span>
-          </div>
-          <div class="chat-tools">
-            <div class="seg" role="group" aria-label="Assistant language">
-              <button type="button" data-lang="de" aria-pressed="true">DE</button>
-              <button type="button" data-lang="en" aria-pressed="false">EN</button>
-            </div>
-            <button type="button" class="btn-text" id="chat-reset">Reset</button>
-          </div>
-        </div>
-        <div class="chat-banner" id="chat-banner" hidden></div>
-        <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></div>
-        <div class="chat-foot">
-          <details class="testcust">
-            <summary><span>Test customer</span><span class="mono">use these to pass authentication</span></summary>
-            <p class="mono">Max Mustermann · born 12.03.1990 · postcode 89073</p>
-          </details>
-          <div class="toggles mono">
-            <label><input type="checkbox" id="sim-timeout"> Simulate API timeout</label>
-            <label><input type="checkbox" id="sim-error"> Simulate server error</label>
-          </div>
-          <form class="chat-form" id="chat-form">
-            <label class="sr-only" for="chat-input">Message to the assistant</label>
-            <input id="chat-input" type="text" autocomplete="off" maxlength="4000" placeholder="For example: Ich habe meine Karte verloren">
-            <button class="btn btn-primary send" type="submit" aria-label="Send message"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 9h11M9.5 4.5L14 9l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </form>
-          <p class="fine">Simulated API, no real customer data.</p>
-        </div>
-      </div>
-
-      <div class="panel inspector" id="inspector">
-        <button type="button" class="insp-toggle" id="insp-toggle" aria-expanded="false" aria-controls="insp-body">
-          <span>Under the hood</span><span class="mono" id="insp-toggle-meta">intent, state, slots, API log</span>
-        </button>
-        <div class="insp-body" id="insp-body">
-          <div class="insp-head">
-            <p class="insp-title">Under the hood</p>
-            <div class="tabs" role="tablist" aria-label="Inspector">
-              <button role="tab" id="t-und" data-tab="und" aria-controls="p-und" aria-selected="true">Understanding</button>
-              <button role="tab" id="t-state" data-tab="state" aria-controls="p-state" aria-selected="false" tabindex="-1">State</button>
-              <button role="tab" id="t-slots" data-tab="slots" aria-controls="p-slots" aria-selected="false" tabindex="-1">Slots</button>
-              <button role="tab" id="t-api" data-tab="api" aria-controls="p-api" aria-selected="false" tabindex="-1">API log <span class="count" id="api-count">0</span></button>
-            </div>
-          </div>
-          <div class="insp-panels">
-            <div role="tabpanel" id="p-und" aria-labelledby="t-und" class="tabpanel" tabindex="0">
-              <div id="und"></div>
-            </div>
-            <div role="tabpanel" id="p-state" aria-labelledby="t-state" class="tabpanel" tabindex="0" hidden>
-              <div id="state-chain"></div>
-              <div id="state-meta" class="state-meta mono"></div>
-            </div>
-            <div role="tabpanel" id="p-slots" aria-labelledby="t-slots" class="tabpanel" tabindex="0" hidden>
-              <div id="slots"></div>
-            </div>
-            <div role="tabpanel" id="p-api" aria-labelledby="t-api" class="tabpanel" tabindex="0" hidden>
-              <div id="api-log" class="api-log"></div>
-            </div>
-          </div>
-        </div>
-      </div>
+<!-- DEMO -->
+<section class="sec" id="demo" aria-labelledby="demo-title" data-rail="DEMO">
+  <div class="chat brk rv" id="chat">
+    <i class="b1"></i><i class="b2"></i>
+    <div class="chat-head mono">
+      <span class="chat-name">MUSTERBANK ASSISTANT</span>
+      <span class="dimtxt">SIMULATED</span>
+      <span class="seg" role="group" aria-label="Assistant language"><button type="button" data-lang="de" aria-pressed="true">DE</button><span aria-hidden="true">|</span><button type="button" data-lang="en" aria-pressed="false">EN</button></span>
+      <button type="button" id="chat-reset">RESET</button>
     </div>
+    <div class="chat-banner mono" id="chat-banner" hidden></div>
+    <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></div>
+    <div class="chat-foot">
+      <div class="chat-opts mono">
+        <button type="button" class="tc-toggle" id="tc-toggle" aria-expanded="false" aria-controls="tc">TEST CUSTOMER +</button>
+        <span class="tc mono" id="tc" hidden>Max Mustermann · 12.03.1990 · 89073</span>
+        <span class="opts-r"><label><input type="checkbox" id="sim-timeout"> TIMEOUT</label><label><input type="checkbox" id="sim-error"> SERVER ERROR</label></span>
+      </div>
+      <form class="chat-form" id="chat-form">
+        <label class="sr-only" for="chat-input">Message to the assistant</label>
+        <input id="chat-input" type="text" autocomplete="off" maxlength="4000" placeholder="Ich habe meine Karte verloren">
+        <button class="send mono" type="submit">SEND</button>
+      </form>
+    </div>
+  </div>
+  <button type="button" class="behind mono rv" id="open-inspector">SHOW WHAT HAPPENS BEHIND IT →</button>
+  <div class="shead rv">
+    <p class="mono dots2" aria-hidden="true">··</p>
+    <h2 id="demo-title"><span class="obox">Try it</span><br><span class="bk">in German or English</span></h2>
   </div>
 </section>
 
-<section class="section light" id="requirements" aria-labelledby="req-title" data-module="requirements">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">02 · From requirement to solution</p>
-      <h2 id="req-title">One requirement, <em>traced</em> all the way to the tests</h2>
-      <p class="sub">Every line of the bank's requirement maps to something the platform does and a test that proves it.</p>
-    </header>
-    <div class="trace appear" id="trace">
-      <svg class="trace-lines" id="trace-lines" aria-hidden="true"></svg>
-      <div class="trace-col" data-col="0">
-        <p class="trace-h">Customer requirement</p>
-        <div class="card-light story trace-item" data-chain="all" tabindex="0" id="trace-story">
-          <span class="story-tag mono">User story · Musterbank</span>
-          <p id="trace-story-text"></p>
-        </div>
-      </div>
-      <div class="trace-col" data-col="1"><p class="trace-h">Acceptance criteria</p><div class="trace-list" id="trace-ac"></div></div>
-      <div class="trace-col" data-col="2"><p class="trace-h">Platform design</p><div class="trace-list" id="trace-design"></div></div>
-      <div class="trace-col" data-col="3"><p class="trace-h">Tests</p><div class="trace-list" id="trace-tests"></div></div>
-    </div>
-    <p class="fine trace-note">Hover or tap any item to follow its chain. Test IDs open the test with its full conversation.</p>
+<!-- INSIDE -->
+<section class="sec" id="inside" aria-labelledby="inside-title" data-rail="INSIDE">
+  <div class="strip rv" id="strip-wrap"><div class="strip-track" id="strip"></div></div>
+  <div class="shead rv">
+    <p class="mono dots2" aria-hidden="true">··</p>
+    <h2 id="inside-title"><span class="obox">Everything</span><br><span class="bk">behind one use case</span></h2>
+    <p class="hint mono"><span class="bk">CLICK A TAB TO OPEN IT</span></p>
   </div>
 </section>
 
-<section class="section" id="boards" aria-labelledby="boards-title" data-module="boards">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">03 · Boards and APIs</p>
-      <h2 id="boards-title">The tools the team <em>already</em> works in</h2>
-      <p class="sub">The same use case, as it would live in a sprint board, an API catalogue and a team wiki.</p>
-    </header>
-    <div class="tools appear" id="tools">
-      <div class="tabs tools-tabs" role="tablist" aria-label="Team tools">
-        <button role="tab" id="tt-board" data-tab="board" aria-controls="tp-board" aria-selected="true">Sprint board</button>
-        <button role="tab" id="tt-api" data-tab="api" aria-controls="tp-api" aria-selected="false" tabindex="-1">API catalogue</button>
-        <button role="tab" id="tt-wiki" data-tab="wiki" aria-controls="tp-wiki" aria-selected="false" tabindex="-1">Team wiki</button>
-      </div>
-      <div role="tabpanel" id="tp-board" aria-labelledby="tt-board" class="tool-panel">
-        <div class="board-bar">
-          <p class="board-title"><span class="mono">UCL</span> Sprint 14 · Card block</p>
-          <p class="fine">Drag cards (long-press on touch screens), or focus a card and use the arrow keys.</p>
-        </div>
-        <div class="board" id="board"></div>
-        <p class="fine board-note">Mock board. Column changes are kept only in this browser. <button type="button" class="btn-text" id="board-reset">Reset board</button></p>
-      </div>
-      <div role="tabpanel" id="tp-api" aria-labelledby="tt-api" class="tool-panel" hidden>
-        <div class="api-cat-head">
-          <p class="mono base-url">Base URL <span>https://api.musterbank.example</span></p>
-          <p class="fine">Simulated API, no real customer data. Try it calls the in-browser mock.</p>
-        </div>
-        <div class="api-cat" id="api-cat"></div>
-      </div>
-      <div role="tabpanel" id="tp-wiki" aria-labelledby="tt-wiki" class="tool-panel" hidden>
-        <article class="wiki" id="wiki"></article>
-      </div>
+<!-- TESTS -->
+<section class="sec" id="tests" aria-labelledby="tests-title" data-rail="TESTS">
+  <div class="counter rv">
+    <h2 id="tests-title" class="sr-only">Automated tests</h2>
+    <div class="gbox ga big"><span id="t-count">–</span> / <span data-count="tests">32</span></div><br>
+    <div class="gbox gb small mono" id="t-label">NOT RUN YET</div>
+    <p class="tstats mono" id="t-stats" aria-live="polite"><span class="bk">SAME ENGINE AS THE DEMO</span></p>
+    <div class="tbtns">
+      <button type="button" class="pbtn mono" id="run-tests"><i class="gs gs-t"></i><i class="gs gs-l"></i><span>RUN ALL TESTS</span></button>
+      <button type="button" class="lbtn mono" id="see-tests">SEE ALL <span data-count="tests">32</span> →</button>
     </div>
   </div>
+  <ul class="feat mono rv" id="t-cats"></ul>
+  <div class="rule-bottom" aria-hidden="true"><i id="t-progress"></i></div>
 </section>
 
-<section class="section light" id="workflow" aria-labelledby="wf-title" data-module="workflow">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">04 · Automated workflow</p>
-      <h2 id="wf-title">From a new request to a tested release, <em>automatically</em></h2>
-      <p class="sub">A low-code workflow (n8n, Zapier or the platform's own webhooks) that turns a new customer requirement into a tested, documented change.</p>
-    </header>
-    <div class="wf appear">
-      <div class="card-light wf-stage">
-        <div class="wf-controls">
-          <button type="button" class="btn btn-primary" id="wf-run"><span>Run workflow</span></button>
-          <label class="wf-toggle mono"><input type="checkbox" id="wf-fail"> Inject a failing test</label>
-        </div>
-        <div class="wf-diagram" id="wf-diagram" role="img" aria-label="Workflow: new requirement, create Jira story, draft intents and test cases with human review, run regression tests, decision all passed. Yes: deploy to staging, update wiki page, notify team channel. No: open bug ticket with failing test IDs."></div>
-      </div>
-      <div class="wf-console" aria-live="polite">
-        <div class="wf-console-h"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">workflow run log</span></div>
-        <pre class="wf-log mono" id="wf-log"><span class="wf-idle">Press Run workflow. Each step logs here as it runs.</span></pre>
-      </div>
-    </div>
-    <p class="fine wf-note">Simulated in the browser. In production these steps would be n8n or Zapier nodes calling the Jira, Confluence and platform APIs. Step 4 really runs the <span data-count="tests">32</span> tests; known gaps are excluded from the gate, as documented on the wiki page.</p>
-    <div id="wf-recording"></div>
+<!-- TICKETS -->
+<section class="sec" id="tickets" aria-labelledby="tk-quote" data-rail="TICKETS">
+  <div class="tk-strip mono rv">
+    <span>TICKET <span class="brk-num">[<b id="tk-num">01</b>]</span></span>
+    <span class="tk-badge" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 2.5l9 16H2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 8.5v5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11" cy="16" r=".9" fill="currentColor"/></svg></span>
+    <span class="tk-dot" aria-hidden="true"></span>
+    <b id="tk-id" class="tk-fade">SUP-1</b>
+    <span class="dimtxt tk-fade" id="tk-prio">HIGH</span>
   </div>
-</section>
-
-<section class="section" id="tests" aria-labelledby="tests-title" data-module="tests">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">05 · Test suite</p>
-      <h2 id="tests-title"><span data-count="tests">32</span> tests that run <em>right here</em></h2>
-      <p class="sub">Every test runs against the same engine the demo uses. Two are known gaps, kept visible on purpose.</p>
-    </header>
-
-    <div class="panel suite appear">
-      <div class="suite-top">
-        <dl class="suite-stats" aria-live="polite">
-          <div><dt>Total</dt><dd class="mono" id="s-total">32</dd></div>
-          <div><dt>Passed</dt><dd class="mono ok" id="s-passed">-</dd></div>
-          <div><dt>Failed</dt><dd class="mono bad" id="s-failed">-</dd></div>
-          <div><dt>Known gaps</dt><dd class="mono gap" id="s-gaps">-</dd></div>
-          <div><dt>Duration</dt><dd class="mono" id="s-ms">-</dd></div>
-        </dl>
-        <button type="button" class="btn btn-primary" id="run-tests"><span>Run all tests</span></button>
-      </div>
-      <div class="coverage">
-        <p class="lbl">Coverage by category</p>
-        <div class="cov-bar" id="cov-bar" role="img" aria-label="Number of tests per category"></div>
-        <div class="cov-legend mono" id="cov-legend"></div>
-      </div>
-      <div class="filters" role="group" aria-label="Filter tests by category" id="test-filters"></div>
-    </div>
-
-    <div class="test-table-wrap appear">
-      <table class="test-table">
-        <caption class="sr-only">Automated test cases with input, expected and actual result</caption>
-        <thead><tr><th scope="col">ID</th><th scope="col">Category</th><th scope="col">Lang</th><th scope="col">Input</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Result</th></tr></thead>
-        <tbody id="test-rows"></tbody>
-      </table>
-    </div>
-    <p class="fine suite-note">Runs in your browser in fast mode: the simulated API latency is skipped, so the whole suite takes milliseconds. The same file runs headless with <code>node scripts/run-tests.mjs</code>. Click a row to see the full conversation.</p>
-  </div>
-
-  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
-    <div class="drawer-head">
-      <h3 id="drawer-title" class="mono">T00</h3>
-      <button type="button" class="btn-text" id="drawer-close" aria-label="Close test details">Close</button>
-    </div>
-    <div class="drawer-body" id="drawer-body"></div>
-  </aside>
-</section>
-
-<section class="section light" id="tickets" aria-labelledby="tk-title" data-module="tickets">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">06 · Support tickets</p>
-      <h2 id="tk-title">Two support tickets, <em>investigated</em></h2>
-      <p class="sub">How a vague complaint becomes a root cause, a fix and a test that stops it coming back.</p>
-    </header>
-    <div class="tickets appear" id="tickets-list"></div>
-  </div>
-</section>
-
-<section class="section" id="docs" aria-labelledby="docs-title" data-module="docs">
-  <div class="wrap">
-    <header class="sec-head appear">
-      <p class="eyebrow">07 · Docs and what your team gets</p>
-      <h2 id="docs-title">Written down, so the next person <em>can</em> run it</h2>
-      <p class="sub">Plain-language guides that sit next to the use case, and what a team gets from working this way.</p>
-    </header>
-    <div class="docs-grid">
-      <div class="panel docs appear">
-        <nav class="docs-nav" aria-label="Documentation pages">
-          <p class="docs-nav-h mono">Guides</p>
-          <button type="button" class="docs-link" aria-current="page" data-page="d-steps">Adding a new use case in six steps</button>
-          <button type="button" class="docs-link" data-page="d-rules">Five rules for banking assistants</button>
-          <button type="button" class="docs-link" data-page="d-glossary">Glossary</button>
-        </nav>
-        <div class="docs-pages">
-          <article class="docs-page" id="d-steps">
-            <p class="docs-crumb mono">Guides / Use cases</p>
-            <h3>Adding a new use case in six steps</h3>
-            <p class="docs-lede">Follow these steps in order. Each one produces something the next step needs, and the last one keeps the team's wiki in line with what is live.</p>
-            <ol class="docs-steps">
-              <li><b>Write the user story and acceptance criteria.</b> One sentence for who wants what and why. Then a short list of criteria that a tester can check with a clear yes or no. If a criterion cannot be tested, rewrite it until it can.</li>
-              <li><b>List intents and example phrasings in German and English.</b> Collect real wording from transcripts or the customer team: formal, casual, with typos and in dialect. Aim for variety, not volume. Note the phrasings that should not trigger the intent, such as negations.</li>
-              <li><b>Define slots and states.</b> Slots are the details the assistant must collect, such as date of birth or which card. States are the steps of the conversation. Draw the states as a chain and mark where the customer can leave it.</li>
-              <li><b>Connect the APIs and agree error handling.</b> For every call, write down the request, the response and what happens on timeout, server error and unexpected data. Agree with engineering how many retries there are and where the customer goes when a call fails.</li>
-              <li><b>Write tests before going live, including off-topic and abuse cases.</b> Every acceptance criterion needs at least one test. Add tests for things the assistant must refuse: advice it may not give, attempts to make it ignore its rules, empty and very long messages.</li>
-              <li><b>Document handover rules and update the wiki page.</b> State when a human takes over and what context they receive. Update the use case page, link the board items and tests, and list open questions with an owner.</li>
-            </ol>
-          </article>
-          <article class="docs-page" id="d-rules" hidden>
-            <p class="docs-crumb mono">Guides / Best practice</p>
-            <h3>Five rules for banking assistants</h3>
-            <p class="docs-lede">These rules apply to every use case. They are written as checks, so a reviewer can go through a conversation design and tick them off.</p>
-            <ol class="docs-rules">
-              <li><span class="mono">01</span><div><b>Verify before you act.</b> No change to an account or card happens before the customer is verified. Questions that only give general information do not need verification.</div></li>
-              <li><span class="mono">02</span><div><b>Ask, never guess, when more than one thing fits.</b> If two cards, accounts or appointments match what the customer said, list the matching ones and ask. A wrong guess is worse than one more question.</div></li>
-              <li><span class="mono">03</span><div><b>Ask for a clear yes before anything that cannot be undone.</b> Name exactly what will happen, for example the card and its last four digits, and wait for an explicit yes. Make the action safe to repeat, so a retry never does it twice.</div></li>
-              <li><span class="mono">04</span><div><b>Hand over with context and never make the customer repeat themselves.</b> The colleague who takes over gets the intent, the language, what has been checked and the last messages.</div></li>
-              <li><span class="mono">05</span><div><b>Never give financial advice and always offer a human.</b> The assistant can explain products and book an appointment. It does not recommend investments, and the way to a person is always open.</div></li>
-            </ol>
-          </article>
-          <article class="docs-page" id="d-glossary" hidden>
-            <p class="docs-crumb mono">Guides / Reference</p>
-            <h3>Glossary</h3>
-            <p class="docs-lede">Terms the team uses every day, explained for colleagues who do not build assistants themselves.</p>
-            <dl class="glossary">
-              <div><dt>Intent</dt><dd>What the customer wants to achieve, for example blocking a card. The assistant decides on one intent per message.</dd></div>
-              <div><dt>Utterance</dt><dd>One thing the customer types or says, exactly as they put it. "Meine Karte ist weg" is an utterance with the intent card block.</dd></div>
-              <div><dt>Slot</dt><dd>A detail the assistant must collect before it can act, such as the date of birth or which card. A slot is either filled or missing.</dd></div>
-              <div><dt>Confidence threshold</dt><dd>How sure the assistant must be before it acts. Here it acts at 0.75 or more, asks a clarifying question between 0.45 and 0.75, and says it did not understand below that.</dd></div>
-              <div><dt>State machine</dt><dd>The map of steps a conversation can go through and the allowed moves between them. It makes sure, for example, that blocking can only happen after verification.</dd></div>
-              <div><dt>Handover</dt><dd>Passing the conversation to a human colleague. A good handover includes a summary, so the customer does not have to start again.</dd></div>
-              <div><dt>Regression test</dt><dd>A test that checks an old problem has not come back. Every fixed support ticket gets one.</dd></div>
-              <div><dt>Idempotent API call</dt><dd>A call that has the same effect whether it is sent once or several times. Blocking a card must be idempotent, so a retry after a timeout does not cause a second block.</dd></div>
-            </dl>
-          </article>
-        </div>
-      </div>
-
-      <aside class="gets appear" aria-labelledby="gets-title">
-        <h3 id="gets-title" class="gets-h">What your team gets</h3>
-        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="16" rx="4" fill="none" stroke="#3EF2B0" stroke-width="1.5"/><path d="M7.5 11.2l2.4 2.4 4.8-5" fill="none" stroke="#3EF2B0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Requirements you can test.</b><p>Every acceptance criterion maps to a test before anything ships.</p></div></div>
-        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="#3EF2B0" stroke-width="1.5"/><path d="M11 6.5V11l3 2" fill="none" stroke="#3EF2B0" stroke-width="1.6" stroke-linecap="round"/></svg><div><b>Fixes that stay fixed.</b><p>Each support ticket ends with a root cause and a regression test.</p></div></div>
-        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h7A2.5 2.5 0 0 1 15.5 7v3.5A2.5 2.5 0 0 1 13 13H8.5l-3 2.5V13A2.5 2.5 0 0 1 3.5 10.5z" fill="none" stroke="#3EF2B0" stroke-width="1.5"/><path d="M18.5 9.5v4a2 2 0 0 1-2 2v2l-2.5-2h-3" fill="none" stroke="#3EF2B0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Customers who never repeat themselves.</b><p>Handover always carries the full context.</p></div></div>
-        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3.5h8.5L17 7v11.5H5z" fill="none" stroke="#3EF2B0" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10h6M8 13h6M8 16h3.5" stroke="#3EF2B0" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>Docs a new colleague can follow.</b><p>Plain-language guides next to every use case.</p></div></div>
-      </aside>
-    </div>
-
-    <div class="weeks appear" aria-labelledby="weeks-title">
-      <h3 id="weeks-title" class="weeks-h">First four weeks</h3>
-      <ol class="weeks-list">
-        <li><span class="mono">Week 1</span><p>Learn the platform, the existing use cases and the test setup.</p></li>
-        <li><span class="mono">Week 2</span><p>Build a first proof of concept for one customer requirement.</p></li>
-        <li><span class="mono">Week 3</span><p>Add tests and close the gaps they find.</p></li>
-        <li><span class="mono">Week 4</span><p>Document it and present it to product and customer teams.</p></li>
-      </ol>
+  <div class="tk-main" id="tk-main">
+    <h2 class="tk-quote rv tk-fade" id="tk-quote"><span class="bk">“The assistant blocked the wrong card.”</span></h2>
+    <dl class="tk-rows mono rv tk-fade" id="tk-rows"></dl>
+    <div class="tk-links rv">
+      <button type="button" class="rlink" id="tk-repro">Reproduce in demo <span class="dimtxt">(Click Here)</span></button>
+      <button type="button" class="rlink mono" id="tk-full">Full investigation +</button>
     </div>
   </div>
+  <p class="tk-ghost" id="tk-ghost" aria-hidden="true"></p>
+  <div class="tk-arrows mono rv">
+    <button type="button" id="tk-prev" aria-label="Previous ticket">←</button>
+    <button type="button" id="tk-next" aria-label="Next ticket">→</button>
+  </div>
 </section>
-
 </main>
 
-<footer class="footer">
-  <p class="mono">Prepared by Ved Gawade as a work sample for the Working Student Technical Product Management application · vedga74@gmail.com</p>
-  <p class="mono">Fictional bank and data. Background video: MotionSites free library.</p>
+<footer class="footer mono">
+  <p>USE CASE LAB · PREPARED BY VED GAWADE · VEDGA74@GMAIL.COM</p>
+  <p>FICTIONAL BANK AND DATA. NO REAL CUSTOMER INFORMATION.</p>
 </footer>
+
+<!-- Drawer -->
+<div class="dw-backdrop" id="dw-backdrop" hidden></div>
+<aside class="dw" id="dw" role="dialog" aria-modal="true" aria-labelledby="dw-title" hidden>
+  <i class="c tl" aria-hidden="true"></i><i class="c bl" aria-hidden="true"></i>
+  <header class="dw-head mono">
+    <button type="button" class="dw-back" id="dw-back" hidden>← BACK</button>
+    <h2 id="dw-title">DRAWER</h2>
+    <button type="button" class="dw-close" id="dw-close">ESC ×</button>
+  </header>
+  <div class="dw-body" id="dw-body"></div>
+</aside>
+
+<!-- Drawer views. Each moves into the drawer when opened. -->
+<div id="store" hidden>
+
+  <div id="view-inspector" class="view">
+    <div class="tabs mono" role="tablist" aria-label="Inspector" id="insp-tabs">
+      <button role="tab" id="t-und" data-tab="und" aria-controls="p-und" aria-selected="true">UNDERSTANDING</button>
+      <button role="tab" id="t-state" data-tab="state" aria-controls="p-state" aria-selected="false" tabindex="-1">STATE</button>
+      <button role="tab" id="t-slots" data-tab="slots" aria-controls="p-slots" aria-selected="false" tabindex="-1">SLOTS</button>
+      <button role="tab" id="t-api" data-tab="api" aria-controls="p-api" aria-selected="false" tabindex="-1">API LOG <span class="count" id="api-count">0</span></button>
+    </div>
+    <div role="tabpanel" id="p-und" aria-labelledby="t-und" class="tabpanel" tabindex="0"><div id="und"></div></div>
+    <div role="tabpanel" id="p-state" aria-labelledby="t-state" class="tabpanel" tabindex="0" hidden><div id="state-chain"></div><div id="state-meta" class="state-meta mono"></div></div>
+    <div role="tabpanel" id="p-slots" aria-labelledby="t-slots" class="tabpanel" tabindex="0" hidden><div id="slots"></div></div>
+    <div role="tabpanel" id="p-api" aria-labelledby="t-api" class="tabpanel" tabindex="0" hidden><div id="api-log" class="api-log"></div></div>
+  </div>
+
+  <div id="view-trace" class="view">
+    <p class="lead">Every criterion maps to a design and a test.</p>
+    <div class="trace" id="trace">
+      <div class="trace-item story" data-chain="all" tabindex="0" id="trace-story"><span class="mono lbl">USER STORY</span><p id="trace-story-text"></p></div>
+      <div class="trace-head mono" aria-hidden="true"><span>CRITERION</span><span>DESIGN</span><span>TESTS</span></div>
+      <div id="trace-rows"></div>
+    </div>
+    <p class="fine mono">HOVER OR TAP A ROW TO FOLLOW IT</p>
+  </div>
+
+  <div id="view-board" class="view">
+    <p class="lead">Mock sprint board. Drag cards, or use arrow keys.</p>
+    <div class="board" id="board"></div>
+    <p class="fine mono">SAVED IN THIS BROWSER ONLY · <button type="button" class="tlink" id="board-reset">RESET BOARD</button></p>
+  </div>
+
+  <div id="view-api" class="view">
+    <p class="lead">Five mock endpoints. Try it calls the in-browser mock.</p>
+    <p class="mono fine">BASE URL https://api.musterbank.example</p>
+    <div class="api-cat" id="api-cat"></div>
+  </div>
+
+  <div id="view-workflow" class="view">
+    <p class="lead">A low-code pipeline. Step 4 really runs the tests.</p>
+    <div class="wf-controls">
+      <button type="button" class="pbtn mono" id="wf-run"><i class="gs gs-t"></i><i class="gs gs-l"></i><span>RUN WORKFLOW</span></button>
+      <label class="mono chk"><input type="checkbox" id="wf-fail"> INJECT FAILING TEST</label>
+    </div>
+    <div class="wf-grid">
+    <div class="wf-diagram" id="wf-diagram" role="img" aria-label="Workflow: new requirement, Jira story, draft with human review, regression tests. If all pass: deploy, update wiki, notify. If not: open a bug ticket."></div>
+    <pre class="wf-log mono" id="wf-log" aria-live="polite"><span class="wf-idle">PRESS RUN WORKFLOW</span></pre>
+    </div>
+    <p class="fine mono">SIMULATED. IN PRODUCTION: N8N OR ZAPIER NODES.</p>
+    <div id="wf-recording"></div>
+  </div>
+
+  <div id="view-handover" class="view">
+    <p class="lead">What a colleague receives. Built live by the engine.</p>
+    <div id="handover-out"></div>
+  </div>
+
+  <div id="view-wiki" class="view"><article class="wiki" id="wiki"></article></div>
+
+  <div id="view-steps" class="view docs">
+    <p class="lead">Six steps, in order.</p>
+    <ol class="dlist">
+      <li><span class="mono">01</span><div><b>Write the story and criteria.</b> Each criterion needs a clear yes or no.</div></li>
+      <li><span class="mono">02</span><div><b>List intents and phrasings.</b> German and English, with typos and dialect.</div></li>
+      <li><span class="mono">03</span><div><b>Define slots and states.</b> Slots are details. States are steps.</div></li>
+      <li><span class="mono">04</span><div><b>Connect the APIs.</b> Agree timeouts, retries and failure paths.</div></li>
+      <li><span class="mono">05</span><div><b>Write tests first.</b> One per criterion, plus abuse cases.</div></li>
+      <li><span class="mono">06</span><div><b>Document the handover.</b> Update the wiki. Link tests and tickets.</div></li>
+    </ol>
+  </div>
+
+  <div id="view-rules" class="view docs">
+    <p class="lead">Checks for every conversation design.</p>
+    <ol class="dlist">
+      <li><span class="mono">01</span><div><b>Verify before you act.</b> No change before the customer is verified.</div></li>
+      <li><span class="mono">02</span><div><b>Ask, never guess.</b> If two things match, ask which.</div></li>
+      <li><span class="mono">03</span><div><b>Get a clear yes.</b> Name the exact action. Make it safe to repeat.</div></li>
+      <li><span class="mono">04</span><div><b>Hand over with context.</b> The customer never repeats themselves.</div></li>
+      <li><span class="mono">05</span><div><b>No financial advice.</b> A human is always one step away.</div></li>
+    </ol>
+  </div>
+
+  <div id="view-glossary" class="view docs">
+    <dl class="glossary">
+      <div><dt>Intent</dt><dd>What the customer wants, such as blocking a card.</dd></div>
+      <div><dt>Utterance</dt><dd>One message, exactly as written.</dd></div>
+      <div><dt>Slot</dt><dd>A detail to collect before acting.</dd></div>
+      <div><dt>Confidence threshold</dt><dd>Act at 0.75 or more. Ask between 0.45 and 0.75.</dd></div>
+      <div><dt>State machine</dt><dd>The allowed steps of a chat and the moves between them.</dd></div>
+      <div><dt>Handover</dt><dd>Passing the chat to a human, with a summary.</dd></div>
+      <div><dt>Regression test</dt><dd>Checks that a fixed problem stays fixed.</dd></div>
+      <div><dt>Idempotent call</dt><dd>Same effect whether sent once or twice.</dd></div>
+    </dl>
+  </div>
+
+  <div id="view-tests" class="view">
+    <div class="filters mono" role="group" aria-label="Filter tests by category" id="test-filters"></div>
+    <table class="test-table">
+      <caption class="sr-only">Automated test cases. Select a row for details.</caption>
+      <thead class="mono"><tr><th scope="col">ID</th><th scope="col">Input</th><th scope="col">Expected</th><th scope="col">Result</th></tr></thead>
+      <tbody id="test-rows"></tbody>
+    </table>
+    <p class="fine mono">FAST MODE, NO SIMULATED LATENCY. ALSO RUNS IN NODE.</p>
+  </div>
+
+  <div id="view-testdetail" class="view"><div id="td-body"></div></div>
+
+  <div id="view-ticket" class="view"><div id="ticket-full"></div></div>
+</div>
 </body>
 </html>

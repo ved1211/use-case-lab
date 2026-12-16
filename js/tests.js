@@ -4,102 +4,79 @@ import { createMockApi } from './mockApi.js';
 import { runAll } from './runner.js';
 import { esc, jsonHtml, statusClass, sleep, reduceMotion, ICONS } from './ui.js';
 
-let d, tests, results = {}, filter = 'All', running = false, lastFocus = null;
+let d, tests, results = {}, filter = 'All', running = false;
 const $ = id => document.getElementById(id);
+const SHOWN = [['Happy path', 'HAPPY PATH'], ['Typos', 'TYPOS'], ['Authentication', 'AUTH'], ['Fraud', 'FRAUD'], ['API errors', 'API ERRORS']];
+
+function robot(detail) { window.dispatchEvent(new CustomEvent('robot', { detail })); }
 
 export async function init() {
   d = await loadData();
   tests = d.tests.tests;
   renderFilters();
   renderRows();
-  renderCoverage();
-  $('s-total').textContent = tests.length;
-  $('run-tests').addEventListener('click', () => run());
-  $('drawer-close').addEventListener('click', closeDrawer);
-  $('drawer-scrim').addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', e => {
-    if ($('drawer').hidden) return;
-    if (e.key === 'Escape') closeDrawer();
-    if (e.key === 'Tab') {
-      const f = [...$('drawer').querySelectorAll('button, summary, [href], [tabindex="0"]')].filter(x => x.offsetParent !== null);
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-  window.addEventListener('ucl:open-test', e => openTest(e.detail));
-
-  // Run once automatically the first time the table is on screen.
+  renderCats();
+  // Run once automatically the first time most of the section is on screen.
+  const sec = $('tests');
   const obs = new IntersectionObserver(([en]) => {
-    if (en.isIntersecting) { obs.disconnect(); if (!Object.keys(results).length) run(); }
-  }, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
-  obs.observe(document.querySelector('.test-table-wrap'));
+    if (en.intersectionRatio > 0.6) {
+      obs.disconnect();
+      setTimeout(() => { if (!Object.keys(results).length && !running) run(); }, 500);
+    }
+  }, { threshold: [0, 0.6, 0.8] });
+  obs.observe(sec);
 }
 
-function categories() {
-  return [...new Set(tests.map(t => t.category))];
+function categories() { return [...new Set(tests.map(t => t.category))]; }
+
+function renderCats() {
+  const rows = SHOWN.map(([cat, label]) => {
+    const list = tests.filter(t => t.category === cat);
+    const done = list.filter(t => results[t.id]);
+    const pass = done.filter(t => results[t.id].result === 'pass').length;
+    return `<li>${label}<b>${done.length ? pass : '–'}/${list.length}</b></li>`;
+  });
+  const gaps = tests.filter(t => t.knownGap).length;
+  rows.push(`<li class="dim">KNOWN GAPS<b>${gaps}</b></li>`);
+  $('t-cats').innerHTML = rows.join('');
 }
 
 function renderFilters() {
   const box = $('test-filters');
   box.innerHTML = ['All', ...categories()].map(c =>
-    `<button type="button" class="fchip" aria-pressed="${c === filter}" data-cat="${esc(c)}">${esc(c)}<span class="mono">${c === 'All' ? tests.length : tests.filter(t => t.category === c).length}</span></button>`).join('');
+    `<button type="button" class="fchip" aria-pressed="${c === filter}" data-cat="${esc(c)}">${esc(c)}<span>${c === 'All' ? tests.length : tests.filter(t => t.category === c).length}</span></button>`).join('');
   box.querySelectorAll('.fchip').forEach(b => b.addEventListener('click', () => {
     filter = b.dataset.cat;
     box.querySelectorAll('.fchip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    applyFilter();
+    document.querySelectorAll('#test-rows tr').forEach(tr => { tr.hidden = filter !== 'All' && tr.dataset.cat !== filter; });
   }));
-}
-
-function applyFilter() {
-  document.querySelectorAll('#test-rows tr').forEach(tr => {
-    tr.hidden = filter !== 'All' && tr.dataset.cat !== filter;
-  });
 }
 
 function inputText(t) {
   if (t.steps.length === 1 && t.steps[0] === '') return '<span class="muted-i">(empty message)</span>';
-  const parts = t.steps.map(s => s.length > 60 ? `${esc(s.slice(0, 48))}... <span class="muted-i">(${s.length} chars)</span>` : esc(s));
+  const parts = t.steps.map(s => s.length > 60 ? `${esc(s.slice(0, 40))}... <span class="muted-i">(${s.length} chars)</span>` : esc(s));
   return parts.length > 1 ? parts.join(' <span class="arrow">→</span> ') : parts[0];
 }
 
 function resultHtml(r) {
   if (!r) return '<span class="res res-none">not run</span>';
   if (r.result === 'pass') return `<span class="res res-pass">${ICONS.check}pass</span>`;
-  if (r.result === 'gap') return `<span class="res res-gap">${ICONS.gap}known gap</span>`;
+  if (r.result === 'gap') return `<span class="res res-gap">${ICONS.gap}gap</span>`;
   return `<span class="res res-fail">${ICONS.cross}fail</span>`;
 }
 
 function renderRows() {
   $('test-rows').innerHTML = tests.map(t => `
     <tr data-id="${t.id}" data-cat="${esc(t.category)}" tabindex="0" aria-label="Test ${t.id}, open details">
-      <td class="mono tid">${t.id}${t.inject ? '<span class="inj" title="error injected">inject</span>' : ''}</td>
-      <td class="cat">${esc(t.category)}</td>
-      <td class="mono lang">${t.lang}</td>
-      <td class="input">${inputText(t)}</td>
-      <td class="exp">${esc(t.expectText)}</td>
-      <td class="act mono" data-act>-</td>
-      <td class="result" data-res>${resultHtml(null)}</td>
+      <td class="mono tid">${t.id}${t.inject ? '<span class="inj">inject</span>' : ''}<small>${esc(t.category)} · ${t.lang}</small></td>
+      <td>${inputText(t)}</td>
+      <td>${esc(t.expectText)}</td>
+      <td data-res>${resultHtml(results[t.id])}</td>
     </tr>`).join('');
   document.querySelectorAll('#test-rows tr').forEach(tr => {
     tr.addEventListener('click', () => openTest(tr.dataset.id));
     tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTest(tr.dataset.id); } });
   });
-  applyFilter();
-}
-
-function renderCoverage() {
-  const cats = categories();
-  const total = tests.length;
-  $('cov-bar').innerHTML = cats.map(c => {
-    const list = tests.filter(t => t.category === c);
-    const rs = list.map(t => results[t.id]).filter(Boolean);
-    let st = 'none';
-    if (rs.length === list.length) st = rs.some(r => r.result === 'fail') ? 'fail' : rs.some(r => r.result === 'gap') ? 'gap' : 'pass';
-    return `<span class="cov-seg cov-${st}" style="flex:${list.length / total}" title="${esc(c)}: ${list.length}"></span>`;
-  }).join('');
-  $('cov-legend').innerHTML = cats.map(c => `<span>${esc(c)} <b>${tests.filter(t => t.category === c).length}</b></span>`).join('');
 }
 
 export async function run() {
@@ -107,41 +84,42 @@ export async function run() {
   running = true;
   const btn = $('run-tests');
   btn.disabled = true;
-  btn.querySelector('span').textContent = 'Running...';
+  btn.querySelector('span').textContent = 'RUNNING…';
   results = {};
-  document.querySelectorAll('#test-rows tr').forEach(tr => {
-    tr.querySelector('[data-res]').innerHTML = '<span class="res res-run">running</span>';
-    tr.querySelector('[data-act]').textContent = '-';
-    tr.classList.remove('is-pass', 'is-fail', 'is-gap');
-  });
-  ['s-passed', 's-failed', 's-gaps', 's-ms'].forEach(id => { $(id).textContent = '-'; });
-  renderCoverage();
+  $('t-count').textContent = '0';
+  $('t-label').textContent = 'RUNNING';
+  $('t-progress').style.width = '0%';
+  renderCats();
+  document.querySelectorAll('#test-rows [data-res]').forEach(td => { td.innerHTML = '<span class="res res-run">running</span>'; });
+  robot({ progress: 0, label: '0' });
 
   const { results: list, summary } = await runAll(tests, { engine: d.engine, createMockApi });
-  list.forEach(r => { results[r.id] = r; });
 
-  // Reveal results one row after another.
-  const stagger = reduceMotion() ? 0 : 40;
-  let passed = 0, failed = 0, gaps = 0;
+  // Reveal results one after another.
+  const stagger = reduceMotion() ? 0 : 45;
+  let passed = 0, failed = 0, gaps = 0, n = 0;
   for (const r of list) {
-    const tr = document.querySelector(`#test-rows tr[data-id="${r.id}"]`);
-    tr.querySelector('[data-res]').innerHTML = resultHtml(r);
-    tr.querySelector('[data-act]').textContent = r.actual;
-    tr.classList.add('is-' + r.result);
+    results[r.id] = r;
+    n++;
     if (r.result === 'pass') passed++; else if (r.result === 'gap') gaps++; else failed++;
-    $('s-passed').textContent = passed; $('s-failed').textContent = failed; $('s-gaps').textContent = gaps;
-    if (stagger) await sleep(stagger);
+    const td = document.querySelector(`#test-rows tr[data-id="${r.id}"] [data-res]`);
+    if (td) td.innerHTML = resultHtml(r);
+    $('t-count').textContent = passed;
+    $('t-progress').style.width = (n / list.length * 100) + '%';
+    robot({ progress: passed / list.length, label: String(passed) });
+    if (stagger) { renderCats(); await sleep(stagger); }
   }
-  $('s-ms').textContent = `${summary.ms.toFixed(0)} ms`;
-  renderCoverage();
+  renderCats();
+  $('t-label').textContent = 'TESTS PASSED';
+  $('t-stats').innerHTML = `<span class="bk">${gaps} KNOWN GAPS · ${failed} FAILED · ${summary.ms.toFixed(0)} MS</span>`;
   btn.disabled = false;
-  btn.querySelector('span').textContent = 'Run all tests';
+  btn.querySelector('span').textContent = 'RUN AGAIN';
   running = false;
   return summary;
 }
 
-/* ---------- Drawer ---------- */
-async function openTest(id) {
+/* ---------- Row detail (pushed onto the drawer) ---------- */
+export async function openTest(id) {
   const t = tests.find(x => x.id === id);
   if (!t) return;
   let r = results[id];
@@ -149,45 +127,30 @@ async function openTest(id) {
     const { results: one } = await runAll([t], { engine: d.engine, createMockApi });
     r = one[0];
   }
-  lastFocus = document.activeElement;
-  $('drawer-title').textContent = `${t.id} · ${t.category}`;
   const checks = r.checks.map(c => `<li class="${c.pass ? 'ok' : 'no'}">${c.pass ? ICONS.check : ICONS.cross}<span>expected <b>${esc(c.label)}</b><br><span class="mono got">got ${esc(c.actual)}</span></span></li>`).join('');
   const convo = r.transcript.map(m => m.from === 'user'
-    ? `<div class="msg user"><div class="bubble">${m.text ? esc(m.text.length > 300 ? m.text.slice(0, 300) + ` ... (${m.text.length} characters)` : m.text) : '<span class="muted-i">(empty message)</span>'}</div></div>`
+    ? `<div class="msg user">${m.text ? esc(m.text.length > 300 ? m.text.slice(0, 300) + ` ... (${m.text.length} characters)` : m.text) : '<span class="muted-i">(empty message)</span>'}</div>`
     : `<div class="msg bot${m.system ? ' system' : ''}"><div class="bubble">${esc(m.text)}</div><span class="msg-key mono">${esc(m.key)}</span></div>`).join('');
   const calls = r.calls.length ? r.calls.map(c => `
     <details class="api-row"><summary><span class="chev">${ICONS.chevron}</span><span class="method m-${c.method.toLowerCase()}">${c.method}</span><span class="path mono">${esc(c.path)}</span><span class="status ${statusClass(c.status)} mono">${typeof c.status === 'number' ? c.status : 'TIMEOUT'}</span></summary>
     <div class="api-body"><p class="lbl">Request</p><pre class="code">${c.request ? jsonHtml(c.request) : '<span class="j-p">no body</span>'}</pre><p class="lbl">Response</p><pre class="code">${jsonHtml(c.response)}</pre></div></details>`).join('')
     : '<p class="empty-note">No API calls in this test.</p>';
-  $('drawer-body').innerHTML = `
+  $('td-body').innerHTML = `
     <div class="d-meta mono">
-      <span>lang ${t.lang}</span><span>${t.ac.join(', ')}</span>${t.inject ? `<span>inject ${esc(JSON.stringify(t.inject))}</span>` : ''}
-      <span class="d-res">${resultHtml(r)}</span>
+      <span>${esc(t.category)}</span><span>lang ${t.lang}</span><span>${t.ac.join(', ')}</span>${t.inject ? `<span>inject ${esc(Object.entries(t.inject).map(([k, v]) => `${k} on ${v}`).join(', '))}</span>` : ''}
+      <span>${resultHtml(r)}</span>
     </div>
     ${t.knownGap ? `<div class="gap-note"><b>Known gap.</b> ${esc(t.knownGap)}</div>` : ''}
     <p class="lbl">Checks</p><ul class="checks">${checks}</ul>
     <p class="lbl">Conversation</p><div class="d-convo">${convo}</div>
     <p class="lbl">API calls</p><div class="api-log">${calls}</div>
-    <button type="button" class="btn btn-primary d-replay"><span>Replay in demo</span></button>`;
-  $('drawer-body').querySelector('.d-replay').addEventListener('click', () => {
-    closeDrawer(false);
+    <button type="button" class="pbtn mono d-replay"><i class="gs gs-t"></i><i class="gs gs-l"></i>REPLAY IN DEMO</button>`;
+  $('td-body').querySelector('.d-replay').addEventListener('click', () => {
     document.dispatchEvent(new CustomEvent('ucl:replay', { detail: {
       steps: t.steps, lang: t.lang, inject: t.inject || null,
-      label: `Replaying ${t.id}: ${esc(t.expectText)}${t.inject ? ` · injected ${esc(Object.entries(t.inject).map(([k, v]) => `${k} on ${v}`).join(', '))}` : ''}`,
+      label: `Replaying ${t.id}: ${esc(t.expectText)}${t.inject ? ' · error injected' : ''}`,
     } }));
   });
-  $('drawer').hidden = false;
-  $('drawer-scrim').hidden = false;
-  document.body.classList.add('drawer-open');
-  requestAnimationFrame(() => $('drawer').classList.add('open'));
-  $('drawer-close').focus();
-}
-
-function closeDrawer(restore = true) {
-  const dr = $('drawer');
-  dr.classList.remove('open');
-  $('drawer-scrim').hidden = true;
-  document.body.classList.remove('drawer-open');
-  setTimeout(() => { dr.hidden = true; }, reduceMotion() ? 0 : 300);
-  if (restore && lastFocus) lastFocus.focus();
+  const dw = window.UCL.drawer;
+  await dw.open('testdetail', { push: dw.isOpen(), title: `${t.id} · ${t.category}` });
 }
