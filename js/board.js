@@ -102,10 +102,18 @@ function move(id, col, refocus) {
 
 function startDrag(e, el) {
   if (e.button !== 0 || e.target.closest('.lchip')) return;
+  const touch = e.pointerType === 'touch';
   const sx = e.clientX, sy = e.clientY;
-  let ghost = null, over = null;
+  let ghost = null, over = null, armed = !touch, timer = null;
   const rect = el.getBoundingClientRect();
+  if (touch) timer = setTimeout(() => { armed = true; el.classList.add('armed'); if (navigator.vibrate) navigator.vibrate(10); }, 320);
+  const blockScroll = ev => { if (armed) ev.preventDefault(); };
+  el.addEventListener('touchmove', blockScroll, { passive: false });
   const onMove = ev => {
+    if (!armed) {
+      if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) cleanup();
+      return;
+    }
     if (!ghost) {
       if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
       ghost = el.cloneNode(true);
@@ -124,15 +132,21 @@ function startDrag(e, el) {
     over = col;
     if (over) over.classList.add('over');
   };
-  const onUp = () => {
+  function cleanup() {
+    clearTimeout(timer);
+    el.classList.remove('armed');
+    el.removeEventListener('touchmove', blockScroll);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
+  }
+  function onUp() {
+    cleanup();
     if (!ghost) return;
     ghost.remove();
     el.classList.remove('dragging');
     if (over) { over.classList.remove('over'); move(el.dataset.id, over.dataset.col); }
-  };
+  }
   window.addEventListener('pointermove', onMove, { passive: false });
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onUp);
