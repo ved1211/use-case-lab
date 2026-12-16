@@ -26,16 +26,20 @@ window.addEventListener('resize', () => { if (!menu.hidden) setMenu(false); });
 // Active link
 const links = $$('.nav-links a');
 const sectionIds = links.map(a => a.getAttribute('href').slice(1));
-const activeObs = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (en.isIntersecting) {
-      links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
-    }
-  });
-}, { rootMargin: '-45% 0px -50% 0px' });
-sectionIds.forEach(id => { const el = document.getElementById(id); if (el) activeObs.observe(el); });
-const heroObsNav = new IntersectionObserver(([en]) => { if (en.isIntersecting) links.forEach(a => a.classList.remove('active')); }, { rootMargin: '-45% 0px -50% 0px' });
-heroObsNav.observe($('#top'));
+const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+let navTick = false;
+function updateActive() {
+  navTick = false;
+  const line = window.innerHeight * 0.4;
+  let current = null;
+  for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;
+  const footer = document.querySelector('.footer');
+  if (footer && footer.getBoundingClientRect().top < window.innerHeight * 0.6 && sections.length) current = sections[sections.length - 1].id;
+  links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+}
+window.addEventListener('scroll', () => { if (!navTick) { navTick = true; requestAnimationFrame(updateActive); } }, { passive: true });
+window.addEventListener('resize', updateActive);
+updateActive();
 
 /* ---------- Hero video ---------- */
 const video = $('.hero-video');

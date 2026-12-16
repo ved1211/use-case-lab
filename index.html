@@ -242,7 +242,31 @@
   </div>
 </section>
 
-<!-- S:workflow -->
+<section class="section light" id="workflow" aria-labelledby="wf-title" data-module="workflow">
+  <div class="wrap">
+    <header class="sec-head appear">
+      <p class="eyebrow">04 · Automated workflow</p>
+      <h2 id="wf-title">From a new request to a tested release, <em>automatically</em></h2>
+      <p class="sub">A low-code workflow (n8n, Zapier or the platform's own webhooks) that turns a new customer requirement into a tested, documented change.</p>
+    </header>
+    <div class="wf appear">
+      <div class="card-light wf-stage">
+        <div class="wf-controls">
+          <button type="button" class="btn btn-primary" id="wf-run"><span>Run workflow</span></button>
+          <label class="wf-toggle mono"><input type="checkbox" id="wf-fail"> Inject a failing test</label>
+        </div>
+        <div class="wf-diagram" id="wf-diagram" role="img" aria-label="Workflow: new requirement, create Jira story, draft intents and test cases with human review, run regression tests, decision all passed. Yes: deploy to staging, update wiki page, notify team channel. No: open bug ticket with failing test IDs."></div>
+      </div>
+      <div class="wf-console" aria-live="polite">
+        <div class="wf-console-h"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">workflow run log</span></div>
+        <pre class="wf-log mono" id="wf-log"><span class="wf-idle">Press Run workflow. Each step logs here as it runs.</span></pre>
+      </div>
+    </div>
+    <p class="fine wf-note">Simulated in the browser. In production these steps would be n8n or Zapier nodes calling the Jira, Confluence and platform APIs. Step 4 really runs the <span data-count="tests">32</span> tests; known gaps are excluded from the gate, as documented on the wiki page.</p>
+    <div id="wf-recording"></div>
+  </div>
+</section>
+
 <section class="section" id="tests" aria-labelledby="tests-title" data-module="tests">
   <div class="wrap">
     <header class="sec-head appear">
@@ -290,11 +314,102 @@
   </aside>
 </section>
 
-<!-- S:tickets -->
-<!-- S:docs -->
+<section class="section light" id="tickets" aria-labelledby="tk-title" data-module="tickets">
+  <div class="wrap">
+    <header class="sec-head appear">
+      <p class="eyebrow">06 · Support tickets</p>
+      <h2 id="tk-title">Two support tickets, <em>investigated</em></h2>
+      <p class="sub">How a vague complaint becomes a root cause, a fix and a test that stops it coming back.</p>
+    </header>
+    <div class="tickets appear" id="tickets-list"></div>
+  </div>
+</section>
+
+<section class="section" id="docs" aria-labelledby="docs-title" data-module="docs">
+  <div class="wrap">
+    <header class="sec-head appear">
+      <p class="eyebrow">07 · Docs and what your team gets</p>
+      <h2 id="docs-title">Written down, so the next person <em>can</em> run it</h2>
+      <p class="sub">Plain-language guides that sit next to the use case, and what a team gets from working this way.</p>
+    </header>
+    <div class="docs-grid">
+      <div class="panel docs appear">
+        <nav class="docs-nav" aria-label="Documentation pages">
+          <p class="docs-nav-h mono">Guides</p>
+          <button type="button" class="docs-link" aria-current="page" data-page="d-steps">Adding a new use case in six steps</button>
+          <button type="button" class="docs-link" data-page="d-rules">Five rules for banking assistants</button>
+          <button type="button" class="docs-link" data-page="d-glossary">Glossary</button>
+        </nav>
+        <div class="docs-pages">
+          <article class="docs-page" id="d-steps">
+            <p class="docs-crumb mono">Guides / Use cases</p>
+            <h3>Adding a new use case in six steps</h3>
+            <p class="docs-lede">Follow these steps in order. Each one produces something the next step needs, and the last one keeps the team's wiki in line with what is live.</p>
+            <ol class="docs-steps">
+              <li><b>Write the user story and acceptance criteria.</b> One sentence for who wants what and why. Then a short list of criteria that a tester can check with a clear yes or no. If a criterion cannot be tested, rewrite it until it can.</li>
+              <li><b>List intents and example phrasings in German and English.</b> Collect real wording from transcripts or the customer team: formal, casual, with typos and in dialect. Aim for variety, not volume. Note the phrasings that should not trigger the intent, such as negations.</li>
+              <li><b>Define slots and states.</b> Slots are the details the assistant must collect, such as date of birth or which card. States are the steps of the conversation. Draw the states as a chain and mark where the customer can leave it.</li>
+              <li><b>Connect the APIs and agree error handling.</b> For every call, write down the request, the response and what happens on timeout, server error and unexpected data. Agree with engineering how many retries there are and where the customer goes when a call fails.</li>
+              <li><b>Write tests before going live, including off-topic and abuse cases.</b> Every acceptance criterion needs at least one test. Add tests for things the assistant must refuse: advice it may not give, attempts to make it ignore its rules, empty and very long messages.</li>
+              <li><b>Document handover rules and update the wiki page.</b> State when a human takes over and what context they receive. Update the use case page, link the board items and tests, and list open questions with an owner.</li>
+            </ol>
+          </article>
+          <article class="docs-page" id="d-rules" hidden>
+            <p class="docs-crumb mono">Guides / Best practice</p>
+            <h3>Five rules for banking assistants</h3>
+            <p class="docs-lede">These rules apply to every use case. They are written as checks, so a reviewer can go through a conversation design and tick them off.</p>
+            <ol class="docs-rules">
+              <li><span class="mono">01</span><div><b>Verify before you act.</b> No change to an account or card happens before the customer is verified. Questions that only give general information do not need verification.</div></li>
+              <li><span class="mono">02</span><div><b>Ask, never guess, when more than one thing fits.</b> If two cards, accounts or appointments match what the customer said, list the matching ones and ask. A wrong guess is worse than one more question.</div></li>
+              <li><span class="mono">03</span><div><b>Ask for a clear yes before anything that cannot be undone.</b> Name exactly what will happen, for example the card and its last four digits, and wait for an explicit yes. Make the action safe to repeat, so a retry never does it twice.</div></li>
+              <li><span class="mono">04</span><div><b>Hand over with context and never make the customer repeat themselves.</b> The colleague who takes over gets the intent, the language, what has been checked and the last messages.</div></li>
+              <li><span class="mono">05</span><div><b>Never give financial advice and always offer a human.</b> The assistant can explain products and book an appointment. It does not recommend investments, and the way to a person is always open.</div></li>
+            </ol>
+          </article>
+          <article class="docs-page" id="d-glossary" hidden>
+            <p class="docs-crumb mono">Guides / Reference</p>
+            <h3>Glossary</h3>
+            <p class="docs-lede">Terms the team uses every day, explained for colleagues who do not build assistants themselves.</p>
+            <dl class="glossary">
+              <div><dt>Intent</dt><dd>What the customer wants to achieve, for example blocking a card. The assistant decides on one intent per message.</dd></div>
+              <div><dt>Utterance</dt><dd>One thing the customer types or says, exactly as they put it. "Meine Karte ist weg" is an utterance with the intent card block.</dd></div>
+              <div><dt>Slot</dt><dd>A detail the assistant must collect before it can act, such as the date of birth or which card. A slot is either filled or missing.</dd></div>
+              <div><dt>Confidence threshold</dt><dd>How sure the assistant must be before it acts. Here it acts at 0.75 or more, asks a clarifying question between 0.45 and 0.75, and says it did not understand below that.</dd></div>
+              <div><dt>State machine</dt><dd>The map of steps a conversation can go through and the allowed moves between them. It makes sure, for example, that blocking can only happen after verification.</dd></div>
+              <div><dt>Handover</dt><dd>Passing the conversation to a human colleague. A good handover includes a summary, so the customer does not have to start again.</dd></div>
+              <div><dt>Regression test</dt><dd>A test that checks an old problem has not come back. Every fixed support ticket gets one.</dd></div>
+              <div><dt>Idempotent API call</dt><dd>A call that has the same effect whether it is sent once or several times. Blocking a card must be idempotent, so a retry after a timeout does not cause a second block.</dd></div>
+            </dl>
+          </article>
+        </div>
+      </div>
+
+      <aside class="gets appear" aria-labelledby="gets-title">
+        <h3 id="gets-title" class="gets-h">What your team gets</h3>
+        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="16" rx="4" fill="none" stroke="#3EF2B0" stroke-width="1.5"/><path d="M7.5 11.2l2.4 2.4 4.8-5" fill="none" stroke="#3EF2B0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Requirements you can test.</b><p>Every acceptance criterion maps to a test before anything ships.</p></div></div>
+        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8" fill="none" stroke="#3EF2B0" stroke-width="1.5"/><path d="M11 6.5V11l3 2" fill="none" stroke="#3EF2B0" stroke-width="1.6" stroke-linecap="round"/></svg><div><b>Fixes that stay fixed.</b><p>Each support ticket ends with a root cause and a regression test.</p></div></div>
+        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h7A2.5 2.5 0 0 1 15.5 7v3.5A2.5 2.5 0 0 1 13 13H8.5l-3 2.5V13A2.5 2.5 0 0 1 3.5 10.5z" fill="none" stroke="#3EF2B0" stroke-width="1.5"/><path d="M18.5 9.5v4a2 2 0 0 1-2 2v2l-2.5-2h-3" fill="none" stroke="#3EF2B0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>Customers who never repeat themselves.</b><p>Handover always carries the full context.</p></div></div>
+        <div class="get"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3.5h8.5L17 7v11.5H5z" fill="none" stroke="#3EF2B0" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 10h6M8 13h6M8 16h3.5" stroke="#3EF2B0" stroke-width="1.5" stroke-linecap="round"/></svg><div><b>Docs a new colleague can follow.</b><p>Plain-language guides next to every use case.</p></div></div>
+      </aside>
+    </div>
+
+    <div class="weeks appear" aria-labelledby="weeks-title">
+      <h3 id="weeks-title" class="weeks-h">First four weeks</h3>
+      <ol class="weeks-list">
+        <li><span class="mono">Week 1</span><p>Learn the platform, the existing use cases and the test setup.</p></li>
+        <li><span class="mono">Week 2</span><p>Build a first proof of concept for one customer requirement.</p></li>
+        <li><span class="mono">Week 3</span><p>Add tests and close the gaps they find.</p></li>
+        <li><span class="mono">Week 4</span><p>Document it and present it to product and customer teams.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
 
 </main>
 
-<!-- FOOTER -->
+<footer class="footer">
+  <p class="mono">Prepared by Ved Gawade as a work sample for the Working Student Technical Product Management application · vedga74@gmail.com</p>
+  <p class="mono">Fictional bank and data. Background video: MotionSites free library.</p>
+</footer>
 </body>
 </html>
