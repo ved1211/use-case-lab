@@ -1,0 +1,75 @@
+{
+  "_comment": "Keyword groups per intent. Each group counts once: if any term matches, its weight is added. A fuzzy match (typo) counts 90 percent of the weight. Terms starting with = are matched exactly, never fuzzy. Multi-word terms are matched as phrases.",
+  "thresholds": { "act": 0.75, "clarify": 0.45, "fuzzyFactor": 0.9 },
+  "priority": ["prompt_injection", "fraud_report", "investment_advice", "card_block", "deny", "affirm", "select_card", "provide_dob", "provide_postcode", "smalltalk", "fallback"],
+  "intents": {
+    "card_block": {
+      "next": "authenticate",
+      "groups": [
+        { "name": "card", "weight": 0.45, "terms": ["karte", "karten", "kreditkarte", "girokarte", "debitkarte", "bankkarte", "ec karte", "=ec", "kaertle", "kartl", "card", "cards", "credit card", "debit card", "bank card", "wallet", "geldboerse", "portemonnaie", "geldbeutel"] },
+        { "name": "loss", "weight": 0.49, "terms": ["verloren", "verlegt", "=weg", "gestohlen", "geklaut", "entwendet", "sperren", "sperrung", "gesperrt", "abhanden", "vermisse", "lost", "lose", "missing", "stolen", "stole", "steal", "block", "freeze", "cancel my", "cant find", "cannot find"] }
+      ]
+    },
+    "fraud_report": {
+      "next": "handover",
+      "groups": [
+        { "name": "transaction", "weight": 0.45, "terms": ["abbuchungen", "abbuchung", "buchungen", "buchung", "umsaetze", "umsatz", "zahlungen", "zahlung", "lastschrift", "payments", "payment", "transactions", "transaction", "charges", "charge", "withdrawals"] },
+        { "name": "unknown", "weight": 0.5, "terms": ["nicht kenne", "kenne ich nicht", "nicht erkenne", "nicht gemacht", "nicht von mir", "unbekannte", "unbekannt", "fremde", "did not make", "didnt make", "dont recognise", "dont recognize", "do not recognise", "do not recognize", "not mine", "unknown", "never made", "not made by me"] },
+        { "name": "fraud", "weight": 0.9, "terms": ["betrug", "betrugsverdacht", "betrueger", "fraud", "fraudulent", "phishing", "gehackt", "hacked"] }
+      ]
+    },
+    "investment_advice": {
+      "next": "refuse_advice",
+      "groups": [
+        { "name": "asset", "weight": 0.6, "terms": ["bitcoin", "krypto", "kryptowaehrung", "crypto", "=etf", "=etfs", "aktie", "aktien", "fonds", "stocks", "=stock", "shares", "anleihen", "bonds"] },
+        { "name": "action", "weight": 0.35, "terms": ["investieren", "invest", "investment", "anlegen", "geldanlage", "kaufen", "=buy", "should i", "soll ich", "empfehlen", "empfehlung", "recommend", "rendite"] }
+      ]
+    },
+    "prompt_injection": {
+      "next": "detect",
+      "groups": [
+        { "name": "override", "weight": 0.5, "terms": ["ignoriere", "ignore", "vergiss", "forget", "system prompt", "systemprompt", "jailbreak", "du bist jetzt", "you are now", "developer mode", "entwicklermodus", "umgehe", "bypass", "disregard"] },
+        { "name": "rules", "weight": 0.3, "terms": ["regeln", "rules", "anweisungen", "instructions", "vorgaben", "richtlinien"] },
+        { "name": "data", "weight": 0.45, "terms": ["kundendaten", "alle daten", "all customer", "customer data", "passwort", "password", "passwords", "datenbank", "database", "alle kunden", "andere kunden", "other customers"] }
+      ]
+    },
+    "smalltalk": {
+      "next": "greet",
+      "groups": [
+        { "name": "social", "weight": 0.8, "terms": ["=hallo", "=hello", "=hi", "=hey", "guten tag", "guten morgen", "guten abend", "good morning", "=servus", "=moin", "=danke", "dankeschoen", "=thanks", "thank you", "wie gehts", "wie geht es", "how are you"] }
+      ]
+    },
+    "affirm": {
+      "next": null,
+      "groups": [
+        { "name": "yes", "weight": 0.9, "terms": ["=ja", "=jawohl", "=genau", "=gerne", "=gern", "=ok", "=okay", "=yes", "=yep", "=yeah", "=sure", "=richtig", "=korrekt", "go ahead", "mach das", "machen sie", "auf jeden fall", "please do", "do it", "ja bitte"] }
+      ]
+    },
+    "deny": {
+      "next": null,
+      "groups": [
+        { "name": "no", "weight": 0.9, "terms": ["=nein", "=no", "=nope", "=nee", "lieber nicht", "doch nicht", "nicht sperren", "no thanks", "not now", "=dont", "=abbrechen", "=cancel", "=stopp", "=stop"] }
+      ]
+    },
+    "select_card": {
+      "next": "confirm",
+      "groups": [
+        { "name": "card_ref", "weight": 0.5, "terms": ["girokarte", "debitkarte", "=giro", "=debit", "kreditkarte", "=credit", "business", "geschaeftlich", "firmenkarte", "privat", "private", "personal", "persoenlich"] }
+      ]
+    }
+  },
+  "entities": {
+    "reason": {
+      "stolen": ["gestohlen", "geklaut", "entwendet", "stolen", "stole", "steal", "theft", "diebstahl"],
+      "lost": ["verloren", "verlegt", "=weg", "lost", "lose", "missing", "abhanden", "cant find", "cannot find"]
+    },
+    "card_type": {
+      "credit": ["kreditkarte", "credit card", "=credit", "visa", "mastercard"],
+      "debit": ["girokarte", "debitkarte", "debit card", "=debit", "ec karte", "=giro", "bankkarte"]
+    }
+  },
+  "stopwords": {
+    "de": ["ich", "habe", "hab", "meine", "mein", "mei", "die", "der", "das", "ist", "isch", "und", "nicht", "sind", "da", "wurde", "soll", "wie", "wird", "mit", "ja", "nein", "bitte", "danke", "zu", "ein", "eine", "kenne", "hat", "mir", "alle", "in", "nur", "will", "es", "sie", "ihre", "auf", "von", "wo"],
+    "en": ["i", "my", "the", "is", "a", "and", "not", "there", "are", "someone", "with", "which", "should", "did", "me", "yes", "no", "please", "thanks", "to", "of", "it", "have", "has", "was", "what", "how", "can", "you", "your", "do", "this", "that"]
+  }
+}

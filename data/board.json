@@ -1,0 +1,12 @@
+{
+  "columns": ["Backlog", "In progress", "In test", "Done"],
+  "cards": [
+    { "id": "UC-101", "title": "Card block: happy path in German and English", "type": "story", "column": "Done", "links": ["T01", "T02", "T03", "T04", "T05"] },
+    { "id": "UC-102", "title": "Ask when more than one card matches", "type": "bug", "column": "Done", "links": ["SUP-1", "T10"] },
+    { "id": "UC-103", "title": "Retry once, then hand over on API timeout", "type": "bug", "column": "Done", "links": ["SUP-2", "T29"] },
+    { "id": "UC-104", "title": "Swabian and Bavarian phrasings", "type": "story", "column": "In test", "links": ["T09"] },
+    { "id": "UC-105", "title": "User guide: adding a new use case", "type": "doc", "column": "In progress", "links": ["Docs"] },
+    { "id": "UC-106", "title": "Handle negation in intent detection", "type": "story", "column": "Backlog", "links": ["T31"] },
+    { "id": "UC-107", "title": "New intent: card kept by an ATM", "type": "story", "column": "Backlog", "links": ["T32"] }
+  ]
+}

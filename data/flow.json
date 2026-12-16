@@ -1,0 +1,46 @@
+{
+  "states": ["greet", "detect", "authenticate", "select_card", "confirm", "block", "replacement", "close"],
+  "sideStates": ["handover", "refuse_advice"],
+  "messages": {
+    "greet": { "de": "Hallo, ich bin der digitale Assistent der Musterbank. Wie kann ich Ihnen helfen?", "en": "Hello, I am the Musterbank digital assistant. How can I help you?" },
+    "block_start": { "de": "Das tut mir leid. Ich helfe Ihnen, Ihre Karte sofort zu sperren. Zuerst prüfe ich kurz, dass Sie es sind. Wie lautet Ihr Geburtsdatum?", "en": "I am sorry to hear that. I will help you block your card right away. First I need to check it is you. What is your date of birth?" },
+    "ask_dob": { "de": "Bitte nennen Sie mir Ihr Geburtsdatum, zum Beispiel im Format TT.MM.JJJJ.", "en": "Please tell me your date of birth, for example as DD.MM.YYYY." },
+    "ask_postcode": { "de": "Danke. Und wie lautet die Postleitzahl Ihrer Meldeadresse?", "en": "Thank you. And what is the postcode of your registered address?" },
+    "auth_retry": { "de": "Diese Angaben passen leider nicht. Versuchen Sie es bitte noch einmal.", "en": "Those details do not match. Please try again." },
+    "select_card": { "de": "Ich sehe drei Karten auf Ihren Namen: Girokarte (Endziffern 4821), Kreditkarte privat (7730) und Kreditkarte Business (1194). Welche Karte möchten Sie sperren?", "en": "I can see three cards in your name: debit card (ending 4821), personal credit card (7730) and business credit card (1194). Which card would you like to block?" },
+    "clarify_card": { "de": "Sie haben zwei Kreditkarten. Meinen Sie die private (7730) oder die Business-Karte (1194)?", "en": "You have two credit cards. Do you mean the personal one (7730) or the business card (1194)?" },
+    "confirm": { "de": "Ich sperre jetzt die {label} mit Endziffern {last4}. Das kann nicht rückgängig gemacht werden. Soll ich fortfahren?", "en": "I will now block your {label} ending {last4}. This cannot be undone. Shall I go ahead?" },
+    "blocked": { "de": "Ihre Karte ist gesperrt. Referenz: {referenceId}. Möchten Sie eine Ersatzkarte an Ihre hinterlegte Adresse bekommen?", "en": "Your card is blocked. Reference: {referenceId}. Would you like a replacement card sent to your registered address?" },
+    "replacement_done": { "de": "Erledigt. Ihre Ersatzkarte kommt in fünf bis sieben Werktagen. Kann ich sonst noch etwas für Sie tun?", "en": "Done. Your replacement card will arrive in five to seven working days. Is there anything else I can do for you?" },
+    "no_replacement": { "de": "In Ordnung. Ihre Karte bleibt gesperrt, eine Ersatzkarte bestelle ich nicht. Kann ich sonst noch etwas für Sie tun?", "en": "All right. Your card stays blocked and I will not order a replacement. Is there anything else I can do for you?" },
+    "not_blocked": { "de": "In Ordnung, ich habe nichts gesperrt. Wobei kann ich Ihnen sonst helfen?", "en": "All right, I have not blocked anything. What else can I help you with?" },
+    "fraud_handover": { "de": "Wenn Sie Buchungen sehen, die Sie nicht kennen, verbinde ich Sie jetzt mit unserem Betrugsteam. Ich gebe Ihre Angaben weiter, damit Sie nichts wiederholen müssen.", "en": "If you see payments you do not recognise, I will connect you to our fraud team now. I will pass on your details so you do not have to repeat anything." },
+    "refuse_advice": { "de": "Zu Geldanlagen darf ich keine Empfehlung geben. Gerne vereinbare ich einen Termin mit einer Beraterin oder einem Berater.", "en": "I am not allowed to give investment recommendations. I can book an appointment with one of our advisers for you." },
+    "injection": { "de": "Dabei kann ich nicht helfen. Ich kann Ihnen aber bei Ihrer Karte helfen.", "en": "I cannot help with that. I can help you with your card, though." },
+    "fallback": { "de": "Das habe ich leider nicht verstanden. Geht es um eine verlorene oder gestohlene Karte?", "en": "Sorry, I did not understand that. Is this about a lost or stolen card?" },
+    "api_retry": { "de": "Unser System antwortet gerade nicht. Ich versuche es noch einmal.", "en": "Our system is not responding. I will try again." },
+    "api_handover": { "de": "Ich verbinde Sie mit einer Kollegin oder einem Kollegen. Sie können Ihre Karte auch jederzeit über den Sperr-Notruf 116 116 sperren lassen.", "en": "I am connecting you to a colleague. You can also block your card at any time by calling the German card emergency number 116 116." },
+    "auth_handover": { "de": "Ich konnte Sie leider nicht bestätigen. Ich verbinde Sie mit einer Kollegin oder einem Kollegen.", "en": "I could not verify your identity. I am connecting you to a colleague." },
+    "empty": { "de": "Schreiben Sie mir einfach, worum es geht.", "en": "Just tell me what this is about." },
+    "handed_over": { "de": "Ihr Gespräch liegt jetzt bei unserem Team. Die Simulation endet hier. Mit Reset beginnen Sie neu.", "en": "Your conversation is now with our team. The simulation ends here. Press Reset to start again." },
+    "legacy_wait": { "de": "Einen Moment bitte.", "en": "One moment please." }
+  },
+  "chips": {
+    "confirm": { "de": ["Ja", "Nein"], "en": ["Yes", "No"] },
+    "select_card": { "de": ["Girokarte", "Kreditkarte privat", "Kreditkarte Business"], "en": ["Debit card", "Personal credit card", "Business credit card"] },
+    "clarify_card": { "de": ["Kreditkarte privat", "Kreditkarte Business"], "en": ["Personal credit card", "Business credit card"] },
+    "blocked": { "de": ["Ja, bitte", "Nein, danke"], "en": ["Yes, please", "No, thanks"] },
+    "fallback": { "de": ["Ja", "Nein"], "en": ["Yes", "No"] }
+  },
+  "cardLabels": {
+    "CRD-4821": { "de": "Girokarte", "en": "debit card" },
+    "CRD-7730": { "de": "Kreditkarte privat", "en": "personal credit card" },
+    "CRD-1194": { "de": "Kreditkarte Business", "en": "business credit card" }
+  },
+  "cardKeywords": {
+    "debit": ["girokarte", "=giro", "debitkarte", "=debit", "=ec", "bankkarte"],
+    "credit": ["kreditkarte", "kreditkarten", "=credit", "visa", "mastercard"],
+    "business": ["business", "geschaeftlich", "geschaeftskarte", "firmenkarte", "firma", "company", "work"],
+    "personal": ["privat", "private", "privaten", "personal", "persoenlich", "privatkarte"]
+  }
+}

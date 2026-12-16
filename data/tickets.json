@@ -1,0 +1,62 @@
+{
+  "tickets": [
+    {
+      "id": "SUP-1",
+      "title": "The assistant blocked the wrong card",
+      "priority": "High",
+      "board": "UC-102",
+      "tests": ["T10", "T11"],
+      "report": "A business customer wanted to block a personal credit card. The assistant blocked the business credit card instead. The customer noticed only when a business payment was declined.",
+      "reproduce": "Load the old behaviour in the demo with the legacy engine flag. The customer says only \"die Kreditkarte\". Two cards match, and the old logic picks one.",
+      "reproduceSteps": ["Karte verloren", "12.03.1990", "89073", "die Kreditkarte"],
+      "rootCause": "When the customer said \"Kreditkarte\", the card filter returned two matches. The old logic sorted them by label and took the first one without asking. \"Kreditkarte Business\" sorts before \"Kreditkarte privat\", so the business card was blocked.",
+      "before": [
+        "const matches = cards.filter(c => c.type === wanted);",
+        "if (matches.length === 0) return say('select_card');",
+        "// pick one and move on",
+        "const card = matches.sort(byLabel)[0];",
+        "return selectCard(card);",
+        ""
+      ],
+      "after": [
+        "const matches = cards.filter(c => c.type === wanted);",
+        "if (matches.length === 0) return say('select_card');",
+        "// more than one card fits: always ask",
+        "if (matches.length > 1) return askWhich(matches);",
+        "return selectCard(matches[0]);",
+        ""
+      ],
+      "fix": "When more than one card matches, the assistant asks clarify_card and lists only the matching cards. It never defaults to one of them. The confirm step then names the exact card and its last four digits before anything is blocked.",
+      "regression": "T10 checks that \"die Kreditkarte\" leads to clarify_card and no block call. T11 checks that \"die mit 7730\" selects exactly CRD-7730."
+    },
+    {
+      "id": "SUP-2",
+      "title": "The bot kept saying 'one moment please'",
+      "priority": "Medium",
+      "board": "UC-103",
+      "tests": ["T29", "T30"],
+      "report": "During a short outage of the core banking system the assistant repeated \"Einen Moment bitte\" again and again. The conversation never ended and the customer gave up without blocking the card.",
+      "reproduce": "Turn on Simulate API timeout and replay the flow with the old behaviour. Each call waits 3 seconds and fails. The loop is capped at 4 rounds here; the old version had no cap.",
+      "reproduceSteps": ["Karte verloren", "12.03.1990"],
+      "rootCause": "Failed API calls were retried without a limit, and there was no fallback path. A timeout simply led to the next waiting message.",
+      "before": [
+        "let res = await api.call(req);",
+        "while (!res.ok) {",
+        "  say('legacy_wait');",
+        "  res = await api.call(req);",
+        "}",
+        "return res;"
+      ],
+      "after": [
+        "let res = await api.call(req);",
+        "if (res.ok) return res;",
+        "say('api_retry'); await wait(800);",
+        "res = await api.call(req);",
+        "if (!res.ok) return handover('api_error');",
+        "return res;"
+      ],
+      "fix": "One retry after 800 ms. If that fails too, the assistant hands over to a colleague with the full context summary and tells the customer about the card emergency number 116 116, which works even when the bank's systems are down.",
+      "regression": "T29 injects a timeout on the block call and expects exactly one retry, then api_handover with 116 116. T30 injects a server error on the card list and expects api_handover."
+    }
+  ]
+}
