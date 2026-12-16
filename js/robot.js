@@ -15,13 +15,13 @@ const loading = document.getElementById('robot-loading');
 /* ---------- Camera states ---------- */
 const STATES = [
   // intro
-  { cx: 0, cz: 11.6, cy: 1.1, ly: 0.55, lx: 0, rx: 0, yaw: -0.42, hy: -0.6, hp: 0.16, hr: 0.22 },
+  { cx: 0, cz: 11.6, cy: 1.1, ly: 0.55, lx: -0.1, rx: 0.35, yaw: -0.42, hy: -0.6, hp: 0.16, hr: 0.22 },
   // demo
   { cx: -1.9, cz: 6.9, cy: 1.95, ly: 1.72, lx: -0.3, rx: 1.6, yaw: 0.35, hy: 0.25, hp: 0.04, hr: 0 },
   // inside
   { cx: 0, cz: 9.2, cy: 1.4, ly: 1.0, lx: 0, rx: 0, yaw: -0.15, hy: -0.1, hp: 0.08, hr: 0.05 },
   // tests
-  { cx: 1.2, cz: 9.6, cy: 1.6, ly: 1.3, lx: -0.25, rx: 0, yaw: -0.55, hy: -0.3, hp: 0.06, hr: 0 },
+  { cx: 1.2, cz: 9.6, cy: 1.6, ly: 1.3, lx: -0.1, rx: 0, yaw: -0.55, hy: -0.3, hp: 0.06, hr: 0 },
   // tickets (demo mirrored)
   { cx: 1.9, cz: 6.9, cy: 1.95, ly: 1.72, lx: 0.55, rx: 1.6, yaw: -0.35, hy: -0.25, hp: 0.04, hr: 0 },
 ];
