@@ -1,5 +1,73 @@
 {
  "_comment": "Each test sends its steps (customer messages) to a fresh engine and mock API, then checks expect against the final state, the replies of the last turn and all API calls. knownGap marks tests that are expected to fail until the linked board item is done.",
+ "requirement": "As a Musterbank customer who has lost a card, I want to block it at any time without waiting for an agent, so that nobody can use it.",
+ "acceptanceCriteria": [
+  {
+   "id": "AC1",
+   "text": "The customer is verified before any card is blocked.",
+   "design": [
+    "intent card_block",
+    "typo tolerance",
+    "slot dob",
+    "slot postcode",
+    "state authenticate",
+    "POST /auth/verify",
+    "3 failures: handover"
+   ]
+  },
+  {
+   "id": "AC2",
+   "text": "If more than one card could be meant, the assistant asks; it never guesses.",
+   "design": [
+    "slot card_id",
+    "state select_card",
+    "reply clarify_card",
+    "GET /customers/{id}/cards"
+   ]
+  },
+  {
+   "id": "AC3",
+   "text": "Blocking asks for an explicit yes and is never done twice.",
+   "design": [
+    "slot confirmed",
+    "state confirm",
+    "state block",
+    "POST /cards/{id}/block",
+    "Idempotency-Key"
+   ]
+  },
+  {
+   "id": "AC4",
+   "text": "Suspected fraud goes to a human with full context.",
+   "design": [
+    "intent fraud_report",
+    "state handover",
+    "POST /handover",
+    "queue fraud",
+    "context summary"
+   ]
+  },
+  {
+   "id": "AC5",
+   "text": "The assistant never gives investment advice.",
+   "design": [
+    "intent investment_advice",
+    "intent prompt_injection",
+    "state refuse_advice",
+    "no API call"
+   ]
+  },
+  {
+   "id": "AC6",
+   "text": "If the bank system fails, the customer is handed over and told about 116 116.",
+   "design": [
+    "retry once after 800 ms",
+    "reply api_handover",
+    "POST /handover",
+    "reason api_error"
+   ]
+  }
+ ],
  "tests": [
   {
    "id": "T01",

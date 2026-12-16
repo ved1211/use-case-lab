@@ -183,8 +183,65 @@
   </div>
 </section>
 
-<!-- S:requirements -->
-<!-- S:boards -->
+<section class="section light" id="requirements" aria-labelledby="req-title" data-module="requirements">
+  <div class="wrap">
+    <header class="sec-head appear">
+      <p class="eyebrow">02 · From requirement to solution</p>
+      <h2 id="req-title">One requirement, <em>traced</em> all the way to the tests</h2>
+      <p class="sub">Every line of the bank's requirement maps to something the platform does and a test that proves it.</p>
+    </header>
+    <div class="trace appear" id="trace">
+      <svg class="trace-lines" id="trace-lines" aria-hidden="true"></svg>
+      <div class="trace-col" data-col="0">
+        <p class="trace-h">Customer requirement</p>
+        <div class="card-light story trace-item" data-chain="all" tabindex="0" id="trace-story">
+          <span class="story-tag mono">User story · Musterbank</span>
+          <p id="trace-story-text"></p>
+        </div>
+      </div>
+      <div class="trace-col" data-col="1"><p class="trace-h">Acceptance criteria</p><div class="trace-list" id="trace-ac"></div></div>
+      <div class="trace-col" data-col="2"><p class="trace-h">Platform design</p><div class="trace-list" id="trace-design"></div></div>
+      <div class="trace-col" data-col="3"><p class="trace-h">Tests</p><div class="trace-list" id="trace-tests"></div></div>
+    </div>
+    <p class="fine trace-note">Hover or tap any item to follow its chain. Test IDs open the test with its full conversation.</p>
+  </div>
+</section>
+
+<section class="section" id="boards" aria-labelledby="boards-title" data-module="boards">
+  <div class="wrap">
+    <header class="sec-head appear">
+      <p class="eyebrow">03 · Boards and APIs</p>
+      <h2 id="boards-title">The tools the team <em>already</em> works in</h2>
+      <p class="sub">The same use case, as it would live in a sprint board, an API catalogue and a team wiki.</p>
+    </header>
+    <div class="tools appear" id="tools">
+      <div class="tabs tools-tabs" role="tablist" aria-label="Team tools">
+        <button role="tab" id="tt-board" data-tab="board" aria-controls="tp-board" aria-selected="true">Sprint board</button>
+        <button role="tab" id="tt-api" data-tab="api" aria-controls="tp-api" aria-selected="false" tabindex="-1">API catalogue</button>
+        <button role="tab" id="tt-wiki" data-tab="wiki" aria-controls="tp-wiki" aria-selected="false" tabindex="-1">Team wiki</button>
+      </div>
+      <div role="tabpanel" id="tp-board" aria-labelledby="tt-board" class="tool-panel">
+        <div class="board-bar">
+          <p class="board-title"><span class="mono">UCL</span> Sprint 14 · Card block</p>
+          <p class="fine">Drag cards, or focus a card and use the arrow keys.</p>
+        </div>
+        <div class="board" id="board"></div>
+        <p class="fine board-note">Mock board. Column changes are kept only in this browser. <button type="button" class="btn-text" id="board-reset">Reset board</button></p>
+      </div>
+      <div role="tabpanel" id="tp-api" aria-labelledby="tt-api" class="tool-panel" hidden>
+        <div class="api-cat-head">
+          <p class="mono base-url">Base URL <span>https://api.musterbank.example</span></p>
+          <p class="fine">Simulated API, no real customer data. Try it calls the in-browser mock.</p>
+        </div>
+        <div class="api-cat" id="api-cat"></div>
+      </div>
+      <div role="tabpanel" id="tp-wiki" aria-labelledby="tt-wiki" class="tool-panel" hidden>
+        <article class="wiki" id="wiki"></article>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- S:workflow -->
 <section class="section" id="tests" aria-labelledby="tests-title" data-module="tests">
   <div class="wrap">
