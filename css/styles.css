@@ -401,3 +401,5 @@ body.drawer-open{overflow:hidden}
   .suite-stats{gap:22px}
   .suite-stats dd{font-size:21px}
 }
+.j-src{color:rgba(242,238,245,.55)}
+.j-scr{color:rgba(62,242,176,.55)}
