@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Use Case Lab · A card block use case on a conversational AI platform</title>
+<meta name="description" content="One banking use case built end to end: the requirement, a working assistant, the API calls behind it, automated tests, investigated support tickets and the documentation to run it.">
+<meta name="theme-color" content="#14061A">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the demo</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="wordmark" href="#top" aria-label="Use Case Lab, back to top">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path d="M1.5 4.5A3.5 3.5 0 0 1 5 1h9a3.5 3.5 0 0 1 3.5 3.5v5A3.5 3.5 0 0 1 14 13H7.5l-4 3.5V13A3.5 3.5 0 0 1 1.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4.5a3 3 0 0 1-3 3v3.5l-4-3.5h-6a3 3 0 0 1-3-3z" fill="#3EF2B0"/></svg>
+      <span>Use Case Lab</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#demo">Demo</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#boards">Boards &amp; APIs</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#tests">Tests</a>
+      <a href="#tickets">Tickets</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#demo"><span>Try the demo</span></a>
+    <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Sections, mobile">
+    <a href="#demo">Demo</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#boards">Boards &amp; APIs</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#tests">Tests</a>
+    <a href="#tickets">Tickets</a>
+    <a href="#docs">Docs</a>
+    <a class="btn btn-primary" href="#demo"><span>Try the demo</span></a>
+  </nav>
+</div>
+
+<main>
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-media" aria-hidden="true">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="">
+      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_135039_b04d00db-6ee2-4e2a-a7f5-b2dfd3d24fd2.mp4" type="video/mp4">
+    </video>
+    <div class="hero-tint"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-fade"></div>
+  </div>
+
+  <div class="hero-inner">
+    <figure class="sig" id="sig" aria-label="Example: a customer sentence and the structured result the engine returns for it">
+      <div class="sig-row sig-customer"><span class="sig-label">customer</span><span class="sig-text" id="sig-text">Ich habe meine Karte verloren.</span><span class="caret" aria-hidden="true"></span></div>
+      <div class="sig-row sig-engine"><span class="sig-label">engine</span><code class="sig-json" id="sig-json"></code></div>
+    </figure>
+
+    <div class="hero-copy">
+      <span class="badge reveal-hero" data-d="0.2">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z" fill="#3EF2B0"/></svg>
+        Proof of concept · Conversational AI · Banking
+      </span>
+      <h1 id="hero-title">
+        <span class="mask"><span class="line reveal-line" data-d="0.4">From what a customer <em>says</em></span></span>
+        <span class="mask"><span class="line reveal-line" data-d="0.6">to what your platform <em>does</em>.</span></span>
+      </h1>
+      <p class="lede reveal-hero" data-d="0.8">One banking use case built end to end: the requirement, a working assistant, the API calls behind it, <span data-count="tests">32</span> automated tests, two investigated support tickets and the documentation to run it.</p>
+      <div class="actions">
+        <a class="btn btn-primary reveal-hero" data-d="0.95" href="#demo"><span>Try the live demo</span></a>
+        <a class="btn btn-ghost reveal-hero" data-d="1.1" href="#tests"><span>Run the test suite</span></a>
+      </div>
+    </div>
+  </div>
+
+  <ul class="hero-stats">
+    <li class="reveal-hero" data-d="1.1">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="3" fill="#3EF2B0"/></svg>
+      1 use case, end to end
+    </li>
+    <li class="reveal-hero" data-d="1.26">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 10.2l2.5 2.5 5-5.2" fill="none" stroke="#3EF2B0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><span data-count="tests">32</span> automated test cases</span>
+    </li>
+    <li class="reveal-hero" data-d="1.42">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5L2.5 10 7 15M13 5l4.5 5L13 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.6" fill="#3EF2B0"/></svg>
+      <span><span data-count="endpoints">5</span> mock API endpoints</span>
+    </li>
+  </ul>
+</section>
+
+<!-- SECTIONS -->
+</main>
+
+<!-- FOOTER -->
+</body>
+</html>
