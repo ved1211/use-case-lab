@@ -562,3 +562,13 @@ button.lchip:hover,a.lchip:hover{border-color:var(--ink)}
 .wf-grid{display:grid;grid-template-columns:minmax(0,330px) 1fr;gap:20px;align-items:start}
 .wf-grid .wf-log{margin-top:0;max-height:none;min-height:300px;position:sticky;top:0}
 @media (max-width:900px){.wf-grid{display:block}.wf-grid .wf-log{margin-top:14px;min-height:120px;position:static}}
+
+/* Consent */
+.consent{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:80;max-width:min(440px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--ink);padding:12px 14px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;box-shadow:0 8px 24px rgba(28,10,32,.12)}
+.consent p{flex:1 1 220px;text-transform:uppercase;line-height:1.5}
+.consent-btns{display:flex;gap:8px}
+.consent button{height:30px;padding:0 12px;border:1px solid var(--ink);font-size:11px}
+.consent button.on{background:var(--ink);color:var(--paper)}
+.consent button:hover{background:var(--plum);color:var(--paper)}
+.footer .tlink{color:var(--dim2)}
+@media (max-width:900px){.consent{left:16px;right:16px;transform:none;max-width:none}}

@@ -48,6 +48,7 @@ js/main.js          chrome, intro typing (real engine output), Inside strip
 js/demo.js          chat UI and inspector
 js/tests.js         test counter and full test table
 js/handover.js      live handover summary
+js/analytics.js     Google Analytics 4, loaded only after consent
 js/trace.js         requirement traceability
 js/board.js         sprint board, API catalogue, wiki
 js/workflow.js      automation pipeline
